@@ -1,1 +1,27 @@
-export {};
+import type { Locale } from '@/i18n';
+import { createNoteStore } from '@/lib/note-store';
+import { mountMonthView } from './month-view';
+
+const browserStorage = () => {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+};
+
+const now = new Date();
+const today = {
+  year: now.getFullYear(),
+  month: now.getMonth() + 1,
+  day: now.getDate()
+};
+const store = createNoteStore(browserStorage());
+const view = mountMonthView({
+  locale: document.documentElement.lang as Locale,
+  store,
+  today
+});
+
+view.show(today);
+window.addEventListener('pagehide', store.flush);

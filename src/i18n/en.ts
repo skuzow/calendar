@@ -4,7 +4,11 @@ export const en = {
     'A monthly calendar you write in place and share as an image. Your Notes stay in your browser.',
   home: 'Calendar',
   monthGrid: 'Month',
-  footer: 'Notes stay only in this browser.'
+  footer: 'Notes stay only in this browser.',
+  dayNotes: (fullDate: string) => `Notes for ${fullDate}`,
+  noteCount: (count: number) =>
+    count === 0 ? 'No notes' : count === 1 ? '1 note' : `${count} notes`,
+  saved: 'Saved'
 };
 
 export type Dictionary = typeof en;

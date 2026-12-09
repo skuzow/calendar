@@ -1,0 +1,38 @@
+---
+import type { Locale } from '@/i18n';
+import { dictionaryFor } from '@/i18n';
+import { fullDate } from '@/lib/locale-format';
+import type { Day } from '@/lib/month-grid';
+
+interface Props {
+  locale: Locale;
+  day?: Day;
+}
+
+const { locale, day } = Astro.props;
+const t = dictionaryFor(locale);
+const numeral = day ? String(day.number).padStart(2, '0') : '';
+---
+
+<label
+  data-day
+  data-weekend={day?.weekend ? '' : undefined}
+  data-outside={day && !day.inMonth ? '' : undefined}
+  data-today={day?.today ? '' : undefined}
+  class="group bg-surface focus-within:inset-ring-ink data-outside:bg-paper data-weekend:bg-paper relative flex min-h-31 cursor-text flex-col gap-1.5 px-3 pt-2.5 pb-2 transition-shadow duration-150 focus-within:z-1 focus-within:inset-ring data-outside:cursor-default"
+>
+  <span
+    data-numeral
+    class="text-stone group-hover:text-ink group-data-outside:text-ash group-data-today:bg-ink group-data-today:text-on-ink inline-grid h-[22px] place-items-center self-start font-mono text-xs/none tabular-nums transition-colors duration-150 group-data-today:min-w-[22px] group-data-today:rounded-full group-data-today:px-[7px]"
+  >
+    {numeral}
+  </span>
+  {(!day || day.inMonth) && <textarea
+    data-note
+    aria-label={day ? t.dayNotes(fullDate(day.date, locale)) : undefined}
+    aria-current={day?.today ? 'date' : undefined}
+    data-key={day?.key}
+    spellcheck="false"
+    class="text-ink caret-ink min-h-0 w-full flex-1 resize-none overflow-hidden border-0 bg-transparent p-0 text-[13px]/[1.45] mask-b-from-[calc(100%-1.25rem)] outline-none focus:overflow-y-auto focus:mask-none focus:ring-0 focus:outline-none"
+  ></textarea>}
+</label>
