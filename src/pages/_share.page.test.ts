@@ -81,18 +81,20 @@ describe('sharing the Month Image', () => {
     expect(input.notes('2026-12-09')).toBe('Dentist');
   });
 
-  it('draws the Month Image in the theme and language on screen', async () => {
-    localStorage.setItem('calendar:theme', 'dark');
+  it('draws the Month Image in the colours and language on screen', async () => {
     window.history.replaceState(null, '', '/es/');
     await renderPage(SpanishPage);
+    document.documentElement.style.setProperty('--paper', '#0a0a0a');
 
     button('Compartir').click();
     await previewShown();
     window.history.replaceState(null, '', '/');
 
-    expect(drawing.drawMonthImage).toHaveBeenLastCalledWith(
-      expect.objectContaining({ theme: 'dark', locale: 'es' })
-    );
+    const [input] = drawing.drawMonthImage.mock.calls.at(-1) as unknown as [
+      { locale: string; color: (token: string) => string }
+    ];
+    expect(input.locale).toBe('es');
+    expect(input.color('paper')).toBe('#0a0a0a');
     expect(shareSheet().textContent).toContain('Compartir diciembre 2026');
   });
 

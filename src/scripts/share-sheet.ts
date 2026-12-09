@@ -6,7 +6,7 @@ import { monthKeyPrefix, type YearMonth } from '@/lib/month-grid';
 import type { NoteStore } from '@/lib/note-store';
 import { drawMonthImage } from './draw-month-image';
 import { button } from '@/components/starwind/button/variants';
-import { currentTheme } from './theme';
+import { tokenOnScreen } from './theme';
 
 interface ShareSheetOptions {
   locale: Locale;
@@ -99,7 +99,7 @@ export const setUpShareSheet = ({
       month,
       notes: store.note,
       locale,
-      theme: currentTheme()
+      color: tokenOnScreen
     });
     prepared = {
       blob,

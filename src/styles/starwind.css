@@ -126,6 +126,7 @@
   --on-ink: #ffffff;
   --ink-hover: #383838;
   --mark: #000000;
+  --edge: rgba(0, 0, 0, 0.1);
   --green: #297a3a;
   --green-light: #7fd08f;
 
@@ -180,6 +181,7 @@
   --on-ink: #0a0a0a;
   --ink-hover: #cfcfcf;
   --mark: #ffffff;
+  --edge: rgba(255, 255, 255, 0.12);
   --green: #4cc26a;
   --green-light: #297a3a;
 

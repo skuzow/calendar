@@ -1,6 +1,5 @@
-import type { Locale } from '@/i18n';
+import { dictionaryFor, type Locale } from '@/i18n';
 import { monthName, weekdayStamps } from '@/i18n/dates';
-import type { Theme } from '@/scripts/theme';
 import { monthGrid, type YearMonth } from './month-grid';
 
 export interface ImageFont {
@@ -10,11 +9,25 @@ export interface ImageFont {
 
 export type Measure = (text: string, font: ImageFont) => number;
 
+export const imageTokens = [
+  'paper',
+  'surface',
+  'hairline',
+  'ash',
+  'graphite',
+  'stone',
+  'ink',
+  'mark',
+  'edge'
+] as const;
+
+export type ImageToken = (typeof imageTokens)[number];
+
 export interface MonthImageInput {
   month: YearMonth;
   notes: (dayKey: string) => string;
   locale: Locale;
-  theme: Theme;
+  color: (token: ImageToken) => string;
   measure: Measure;
 }
 
@@ -32,7 +45,7 @@ export interface ImageCell {
   width: number;
   height: number;
   inMonth: boolean;
-  ground: string;
+  background: string;
   numeral: ImageText;
   lines: ImageText[];
 }
@@ -69,33 +82,7 @@ const MARGIN = 72;
 const HEAD_HEIGHT = 48;
 const CELL_PADDING = 18;
 const LINE_HEIGHT = 29;
-const STAMP = 'CALENDAR';
 const ELLIPSIS = '…';
-
-const palettes = {
-  light: {
-    paper: '#fafafa',
-    surface: '#ffffff',
-    hairline: '#ebebeb',
-    ash: '#c9c9c9',
-    graphite: '#8f8f8f',
-    stone: '#666666',
-    ink: '#171717',
-    mark: '#000000',
-    edge: 'rgba(0,0,0,0.1)'
-  },
-  dark: {
-    paper: '#0a0a0a',
-    surface: '#161616',
-    hairline: '#2e2e2e',
-    ash: '#575757',
-    graphite: '#6e6e6e',
-    stone: '#a1a1a1',
-    ink: '#ededed',
-    mark: '#ffffff',
-    edge: 'rgba(255,255,255,0.12)'
-  }
-} satisfies Record<Theme, Record<string, string>>;
 
 export const imageFonts = {
   title: { css: '450 88px Geist', letterSpacing: -5.28 },
@@ -165,10 +152,9 @@ export const monthImage = ({
   month,
   notes,
   locale,
-  theme,
+  color,
   measure
 }: MonthImageInput): MonthImage => {
-  const colour = palettes[theme];
   const weeks = monthGrid(month, { ...month, day: 0 });
   const grid = {
     x: MARGIN,
@@ -186,7 +172,8 @@ export const monthImage = ({
   const name = monthName(locale, month.month);
   const titleX = MARGIN - 4;
   const titleY = MARGIN + 70;
-  const stampWidth = measure(STAMP, imageFonts.stamp);
+  const stamp = dictionaryFor(locale).title.toLocaleUpperCase(locale);
+  const stampWidth = measure(stamp, imageFonts.stamp);
 
   const cells = weeks.flatMap((week, row) =>
     week.map((day, column): ImageCell => {
@@ -200,13 +187,18 @@ export const monthImage = ({
         width: columnWidth,
         height: rowHeight,
         inMonth: day.inMonth,
-        ground: day.weekend || !day.inMonth ? colour.paper : colour.surface,
+        background:
+          day.weekend || !day.inMonth ? color('paper') : color('surface'),
         numeral: {
           text: twoDigits(day.number),
           x: textX,
           y: y + 32,
           font: imageFonts.numeral,
-          color: !day.inMonth ? colour.ash : note ? colour.ink : colour.graphite
+          color: !day.inMonth
+            ? color('ash')
+            : note
+              ? color('ink')
+              : color('graphite')
         },
         lines: note
           ? wrapNote(note, maxLines, fitsNote).map((text, index) => ({
@@ -214,7 +206,7 @@ export const monthImage = ({
               x: textX,
               y: y + 66 + index * LINE_HEIGHT,
               font: imageFonts.note,
-              color: colour.ink
+              color: color('ink')
             }))
           : []
       };
@@ -224,42 +216,42 @@ export const monthImage = ({
   return {
     width: WIDTH,
     height: HEIGHT,
-    paper: colour.paper,
+    paper: color('paper'),
     title: {
       text: name,
       x: titleX,
       y: titleY,
       font: imageFonts.title,
-      color: colour.ink
+      color: color('ink')
     },
     year: {
       text: String(month.year),
       x: titleX + measure(`${name} `, imageFonts.title),
       y: titleY,
       font: imageFonts.title,
-      color: colour.ash
+      color: color('ash')
     },
     stamp: {
-      text: STAMP,
+      text: stamp,
       x: WIDTH - MARGIN - stampWidth,
       y: MARGIN + 66,
       font: imageFonts.stamp,
-      color: colour.stone
+      color: color('stone')
     },
     mark: {
       x: WIDTH - MARGIN - stampWidth - 32,
       y: MARGIN + 51,
       size: 18,
-      color: colour.mark
+      color: color('mark')
     },
     grid: {
       ...grid,
       radius: 6,
       headHeight: HEAD_HEIGHT,
-      surface: colour.surface,
-      rule: colour.hairline,
+      surface: color('surface'),
+      rule: color('hairline'),
       ruleWidth: 1.5,
-      edge: colour.edge,
+      edge: color('edge'),
       columnRules: [1, 2, 3, 4, 5, 6].map((column) =>
         halfPixel(grid.x + column * columnWidth)
       ),
@@ -272,7 +264,7 @@ export const monthImage = ({
       x: grid.x + column * columnWidth + CELL_PADDING,
       y: grid.y + 30,
       font: imageFonts.weekday,
-      color: colour.stone
+      color: color('stone')
     })),
     cells
   };

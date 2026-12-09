@@ -44,7 +44,7 @@ const paintGrid = (context: CanvasRenderingContext2D, image: MonthImage) => {
     grid.headHeight
   );
   for (const cell of image.cells) {
-    context.fillStyle = cell.ground;
+    context.fillStyle = cell.background;
     context.fillRect(cell.x, cell.y, cell.width, cell.height);
   }
   context.restore();

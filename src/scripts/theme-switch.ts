@@ -1,7 +1,4 @@
-import { chooseTheme, currentTheme, type Theme } from './theme';
-
-const isTheme = (value: string | undefined): value is Theme =>
-  value === 'light' || value === 'dark';
+import { chooseTheme, currentTheme, isTheme } from './theme';
 
 export const setUpThemeSwitch = (root: ParentNode = document) => {
   const buttons = [

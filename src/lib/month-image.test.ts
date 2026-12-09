@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { monthImage, type MonthImageInput } from './month-image';
+import { imageTokens, monthImage, type MonthImageInput } from './month-image';
 
 const tenPixelsPerCharacter = (text: string) => [...text].length * 10;
 
@@ -10,7 +11,7 @@ const layout = (input: Partial<MonthImageInput> = {}) =>
     month: december2026,
     notes: () => '',
     locale: 'en',
-    theme: 'light',
+    color: (token) => token,
     measure: tenPixelsPerCharacter,
     ...input
   });
@@ -31,32 +32,34 @@ describe('Month Image layout', () => {
     expect(image.height).toBe(1080);
   });
 
-  it('paints the light theme with the light tokens', () => {
-    const image = layout({ theme: 'light' });
+  it('paints each part with its Design System token', () => {
+    const image = layout();
 
-    expect(image.paper).toBe('#fafafa');
-    expect(image.title.color).toBe('#171717');
-    expect(image.year.color).toBe('#c9c9c9');
-    expect(image.stamp.color).toBe('#666666');
-    expect(image.mark.color).toBe('#000000');
-    expect(image.grid.surface).toBe('#ffffff');
-    expect(image.grid.rule).toBe('#ebebeb');
-    expect(image.grid.edge).toBe('rgba(0,0,0,0.1)');
-    expect(image.weekdays[0]!.color).toBe('#666666');
+    expect(image.paper).toBe('paper');
+    expect(image.title.color).toBe('ink');
+    expect(image.year.color).toBe('ash');
+    expect(image.stamp.color).toBe('stone');
+    expect(image.mark.color).toBe('mark');
+    expect(image.grid.surface).toBe('surface');
+    expect(image.grid.rule).toBe('hairline');
+    expect(image.grid.edge).toBe('edge');
+    expect(image.weekdays[0]!.color).toBe('stone');
   });
 
-  it('paints the dark theme with the dark tokens', () => {
-    const image = layout({ theme: 'dark' });
+  it.each([':root', '.dark'])(
+    'finds every token it paints with in the %s rule of starwind.css',
+    (selector) => {
+      const stylesheet = readFileSync(
+        new URL('../styles/starwind.css', import.meta.url),
+        'utf8'
+      );
+      const start = stylesheet.indexOf(`\n${selector} {`);
+      const rule = stylesheet.slice(start, stylesheet.indexOf('\n}', start));
 
-    expect(image.paper).toBe('#0a0a0a');
-    expect(image.title.color).toBe('#ededed');
-    expect(image.year.color).toBe('#575757');
-    expect(image.stamp.color).toBe('#a1a1a1');
-    expect(image.mark.color).toBe('#ffffff');
-    expect(image.grid.surface).toBe('#161616');
-    expect(image.grid.rule).toBe('#2e2e2e');
-    expect(image.grid.edge).toBe('rgba(255,255,255,0.12)');
-  });
+      for (const token of imageTokens)
+        expect(rule).toMatch(new RegExp(`--${token}:`));
+    }
+  );
 
   it('titles the month in lowercase with the year in ash beside it', () => {
     const image = layout();
@@ -97,33 +100,33 @@ describe('Month Image layout', () => {
     ]);
   });
 
-  it('colours numerals by month and by Note', () => {
+  it('colors numerals by month and by Note', () => {
     const image = layout({
       notes: notesOf({ '2026-12-09': 'Dentist 10:00' })
     });
 
     expect(image.cells[0]!.numeral).toMatchObject({
       text: '30',
-      color: '#c9c9c9'
+      color: 'ash'
     });
-    expect(cellNumbered(image, '09').numeral.color).toBe('#171717');
-    expect(cellNumbered(image, '01').numeral.color).toBe('#8f8f8f');
+    expect(cellNumbered(image, '09').numeral.color).toBe('ink');
+    expect(cellNumbered(image, '01').numeral.color).toBe('graphite');
   });
 
-  it('grounds weekends and other-month Days on paper, the rest on surface', () => {
+  it('puts weekends and other-month Days on paper, the rest on surface', () => {
     const image = layout();
 
-    expect(image.cells[0]!.ground).toBe('#fafafa');
-    expect(cellNumbered(image, '01').ground).toBe('#ffffff');
-    expect(cellNumbered(image, '05').ground).toBe('#fafafa');
-    expect(cellNumbered(image, '06').ground).toBe('#fafafa');
+    expect(image.cells[0]!.background).toBe('paper');
+    expect(cellNumbered(image, '01').background).toBe('surface');
+    expect(cellNumbered(image, '05').background).toBe('paper');
+    expect(cellNumbered(image, '06').background).toBe('paper');
   });
 
   it('ignores Notes of Days outside the month', () => {
     const image = layout({ notes: notesOf({ '2026-11-30': 'Pay rent' }) });
 
     expect(image.cells[0]!.lines).toEqual([]);
-    expect(image.cells[0]!.numeral.color).toBe('#c9c9c9');
+    expect(image.cells[0]!.numeral.color).toBe('ash');
   });
 
   it('places the numeral and the Note lines inside their cell', () => {
@@ -135,7 +138,7 @@ describe('Month Image layout', () => {
     expect(tuesday).toMatchObject({ x: 72 + 1776 / 7, y: 240 });
     expect(tuesday.numeral).toMatchObject({ x: 72 + 1776 / 7 + 18, y: 272 });
     expect(tuesday.lines).toEqual([
-      expect.objectContaining({ text: 'Yoga', y: 306, color: '#171717' }),
+      expect.objectContaining({ text: 'Yoga', y: 306, color: 'ink' }),
       expect.objectContaining({ text: '19:00', y: 335 })
     ]);
   });
