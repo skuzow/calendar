@@ -169,6 +169,32 @@ describe('the phone layout', () => {
     expect(monthNotesRows()).toEqual(['03 Thu Yoga', '09 Wed Dentist 10:00']);
   });
 
+  it('follows the Shown Month with the selection, the Field and the list', async () => {
+    withNotes({ '2026-12-24': 'Trip', '2027-01-15': 'Ski' });
+    await renderPage(IndexPage);
+    dayButton(december3).click();
+
+    document.querySelector<HTMLButtonElement>('[data-step="1"]')!.click();
+
+    expect(selectedDays()).toEqual(['Sunday, january 3, 2027']);
+    expect(dayEditorLabel()).toBe('Sunday, january 3');
+    expect(monthNotesRows()).toEqual(['15 Fri Ski']);
+    expect(daysWithDot()).toEqual(['15']);
+
+    typeInto(dayEditor(), 'Gym');
+    vi.advanceTimersByTime(350);
+    expect(storedNotes()).toEqual({
+      '2026-12-24': 'Trip',
+      '2027-01-03': 'Gym',
+      '2027-01-15': 'Ski'
+    });
+
+    document.querySelector<HTMLButtonElement>('[data-today]')!.click();
+
+    expect(selectedDays()).toEqual([december3]);
+    expect(monthNotesRows()).toEqual(['24 Thu Trip']);
+  });
+
   it('gives every control a 44px touch target', async () => {
     await renderPage(IndexPage);
 
