@@ -6,9 +6,10 @@ import { themeBootScript } from '@/scripts/theme';
 
 interface Props {
   locale: Locale;
+  title?: string;
 }
 
-const { locale } = Astro.props;
+const { locale, title } = Astro.props;
 const t = dictionaryFor(locale);
 const fonts = [
   '/fonts/Geist-Variable.woff2',
@@ -22,8 +23,10 @@ const fonts = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline set:html={themeBootScript} />
-    <title>{t.title}</title>
+    <title>{title ?? t.title}</title>
     <meta name="description" content={t.description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
     {fonts.map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
     ))}
