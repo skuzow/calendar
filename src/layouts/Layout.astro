@@ -1,0 +1,37 @@
+---
+import '@/styles/starwind.css';
+import type { Locale } from '@/i18n';
+import { dictionaryFor } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = dictionaryFor(locale);
+const fonts = ['/fonts/Geist-Variable.woff2', '/fonts/GeistMono-Variable.woff2'];
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    {
+      fonts.map((href) => (
+        <link
+          rel="preload"
+          href={href}
+          as="font"
+          type="font/woff2"
+          crossorigin
+        />
+      ))
+    }
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
