@@ -77,6 +77,6 @@ const hiddenOnPhone = (element: Element | null): boolean =>
 export const phoneControls = () =>
   [
     ...document.querySelectorAll<HTMLElement>(
-      'a[href], button, textarea, input, select'
+      'a[href], button, textarea, input:not([type=hidden]), select'
     )
   ].filter((control) => !hiddenOnPhone(control));
