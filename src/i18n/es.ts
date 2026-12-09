@@ -7,5 +7,8 @@ export const es: Dictionary = {
   home: 'Calendar',
   monthGrid: 'Mes',
   footer: 'Las notas solo se guardan en este navegador.',
-  language: 'Idioma'
+  language: 'Idioma',
+  theme: 'Tema',
+  lightTheme: 'Tema claro',
+  darkTheme: 'Tema oscuro'
 };

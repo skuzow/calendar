@@ -5,7 +5,10 @@ export const en = {
   home: 'Calendar',
   monthGrid: 'Month',
   footer: 'Notes stay only in this browser.',
-  language: 'Language'
+  language: 'Language',
+  theme: 'Theme',
+  lightTheme: 'Light theme',
+  darkTheme: 'Dark theme'
 };
 
 export type Dictionary = typeof en;
