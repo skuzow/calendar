@@ -6,7 +6,26 @@
     "source": "bundled",
     "version": "2.2.0"
   },
-  "components": [],
+  "components": [
+    {
+      "name": "button",
+      "version": "3.0.4",
+      "framework": "astro",
+      "registry": "default"
+    },
+    {
+      "name": "dialog",
+      "version": "2.2.0",
+      "framework": "astro",
+      "registry": "default"
+    },
+    {
+      "name": "toast",
+      "version": "2.1.2",
+      "framework": "astro",
+      "registry": "default"
+    }
+  ],
   "tailwind": {
     "css": "src/styles/starwind.css",
     "baseColor": "neutral",
