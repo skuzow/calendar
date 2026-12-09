@@ -3,7 +3,11 @@ import { footerText, renderPage } from '@/testing/page';
 import IndexPage from './index.astro';
 
 const requestedUrls = () =>
-  [...document.querySelectorAll('[src], link[href]')].map(
+  [
+    ...document.querySelectorAll(
+      '[src], link[href]:not([rel="canonical"], [rel="alternate"])'
+    )
+  ].map(
     (element) => element.getAttribute('src') ?? element.getAttribute('href')!
   );
 

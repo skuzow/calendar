@@ -49,3 +49,15 @@ export const dayNumerals = () =>
   [...document.querySelectorAll('[data-day]')].map(
     (day) => day.querySelector('[data-numeral]')?.textContent?.trim() ?? ''
   );
+
+export const writeFromAnotherTab = (notes: Record<string, string>) => {
+  const newValue = JSON.stringify(notes);
+  localStorage.setItem(NOTES_KEY, newValue);
+  window.dispatchEvent(
+    new StorageEvent('storage', {
+      key: NOTES_KEY,
+      newValue,
+      storageArea: localStorage
+    })
+  );
+};

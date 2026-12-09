@@ -4,7 +4,8 @@ import {
   NOTES_KEY,
   startOn,
   storedNotes,
-  typeInto
+  typeInto,
+  writeFromAnotherTab
 } from '@/testing/days';
 import { renderPage } from '@/testing/page';
 import {
@@ -146,6 +147,26 @@ describe('the phone layout', () => {
         'textarea[data-key="2026-12-09"]'
       )!.value
     ).toBe('Dentist');
+  });
+
+  it('shows Notes written in another tab on the dots, the list and the Field', async () => {
+    await renderPage(IndexPage);
+
+    writeFromAnotherTab({ '2026-12-03': 'Yoga', '2026-12-09': 'Dentist' });
+
+    expect(daysWithDot()).toEqual(['03', '09']);
+    expect(monthNotesRows()).toEqual(['03 Thu Yoga', '09 Wed Dentist']);
+    expect(dayEditor().value).toBe('Dentist');
+  });
+
+  it('keeps what is being typed in the Field when another tab writes', async () => {
+    await renderPage(IndexPage);
+
+    typeInto(dayEditor(), 'Dentist 10:00');
+    writeFromAnotherTab({ '2026-12-03': 'Yoga', '2026-12-09': 'Dentist' });
+
+    expect(dayEditor().value).toBe('Dentist 10:00');
+    expect(monthNotesRows()).toEqual(['03 Thu Yoga', '09 Wed Dentist 10:00']);
   });
 
   it('gives every control a 44px touch target', async () => {
