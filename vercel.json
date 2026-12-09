@@ -25,7 +25,7 @@
         {
           "type": "header",
           "key": "accept-language",
-          "value": "es(?:-[A-Za-z0-9]+)*(?:[;,].*)?"
+          "value": "^[eE][sS](?:-[A-Za-z0-9]+)*(?:[;,].*)?$"
         }
       ],
       "destination": "/es/",

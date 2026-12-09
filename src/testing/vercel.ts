@@ -52,10 +52,15 @@ const requestValue = (condition: Condition, visit: Visit, url: URL) => {
   return header?.[1];
 };
 
+const isPlainString = (pattern: string) => /^[\w-]+$/.test(pattern);
+
+const valueMatches = (pattern: string, value: string) =>
+  isPlainString(pattern) ? pattern === value : new RegExp(pattern).test(value);
+
 const conditionHolds = (condition: Condition, visit: Visit, url: URL) => {
   const value = requestValue(condition, visit, url);
   if (value === undefined) return false;
-  return condition.value === undefined || fullMatch(condition.value, value);
+  return condition.value === undefined || valueMatches(condition.value, value);
 };
 
 const redirectApplies = (redirect: Redirect, visit: Visit, url: URL) =>

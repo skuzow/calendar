@@ -11,14 +11,19 @@ const landing = (url: string, acceptLanguage?: string, lang?: 'en' | 'es') =>
   });
 
 describe('language redirect on /', () => {
-  it.each(['es', 'es-ES', 'es-419', 'es-MX,es;q=0.9,en;q=0.8', 'es;q=0.9'])(
-    'sends a first language of %s to /es/',
-    (acceptLanguage) => {
-      expect(landing('/', acceptLanguage)).toBe('/es/');
-    }
-  );
+  it.each([
+    'es',
+    'es-ES',
+    'es-419',
+    'es-MX,es;q=0.9,en;q=0.8',
+    'es;q=0.9',
+    'ES',
+    'Es-mx'
+  ])('sends a first language of %s to /es/', (acceptLanguage) => {
+    expect(landing('/', acceptLanguage)).toBe('/es/');
+  });
 
-  it.each(['en-US,es', 'fr', 'en', 'eus', 'est', 'esp'])(
+  it.each(['en-US,es', 'en-US,es-ES;q=0.9', 'fr', 'en', 'eus', 'est', 'esp'])(
     'keeps %s on /',
     (acceptLanguage) => {
       expect(landing('/', acceptLanguage)).toBe('/');
