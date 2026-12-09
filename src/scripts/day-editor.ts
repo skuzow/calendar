@@ -104,15 +104,13 @@ export const mountDayEditor = ({
     renderList();
   };
 
-  const show = (month: YearMonth) => {
+  const show = (month: YearMonth, dayToSelect?: number) => {
     monthDays = monthGrid(month, today)
       .flat()
       .filter(({ inMonth }) => inMonth);
-    const day = selected
-      ? selected.date.day
-      : sameMonth(month, today)
-        ? today.day
-        : 1;
+    const day =
+      dayToSelect ??
+      (selected ? selected.date.day : sameMonth(month, today) ? today.day : 1);
     selected = monthDays[Math.min(day, monthDays.length) - 1];
     renderField();
     noteChanged();

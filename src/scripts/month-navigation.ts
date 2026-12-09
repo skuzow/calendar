@@ -1,6 +1,6 @@
 import { createButton } from '@starwind-ui/runtime/button';
 import { createSelect } from '@starwind-ui/runtime/select';
-import type { YearMonth } from '@/lib/month-grid';
+import type { CalendarDate, YearMonth } from '@/lib/month-grid';
 import {
   addMonths,
   monthParam,
@@ -9,9 +9,9 @@ import {
 } from '@/lib/shown-month';
 
 interface MonthNavigationOptions {
-  today: YearMonth;
+  today: CalendarDate;
   shownAtStart: YearMonth;
-  show: (month: YearMonth) => void;
+  show: (month: YearMonth, dayToSelect?: number) => void;
 }
 
 const required = <T extends Element>(selector: string) => {
@@ -69,19 +69,21 @@ export const mountMonthNavigation = ({
   const yearSelect = createSelect(required('[data-year-select]'));
   let shown = shownAtStart;
 
-  const display = (month: YearMonth) => {
+  const display = (month: YearMonth, dayToSelect?: number) => {
     shown = month;
-    show(month);
+    show(month, dayToSelect);
     todayButton.setDisabled(sameMonth(month, today));
     listYears(yearList, yearChoices(today.year, month.year));
     monthSelect.setValue(String(month.month), { emit: false });
     yearSelect.setValue(String(month.year), { emit: false });
   };
 
-  const moveTo = (month: YearMonth) => {
-    display(month);
+  const moveTo = (month: YearMonth, dayToSelect?: number) => {
+    display(month, dayToSelect);
     writeAddress(month);
   };
+
+  const moveToToday = () => moveTo(today, today.day);
 
   for (const arrow of document.querySelectorAll<HTMLButtonElement>(
     '[data-month-navigation] [data-step]'
@@ -90,14 +92,14 @@ export const mountMonthNavigation = ({
       moveTo(addMonths(shown, Number(arrow.dataset.step)))
     );
 
-  todayButton.root.addEventListener('click', () => moveTo(today));
+  todayButton.root.addEventListener('click', moveToToday);
 
   document.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || withModifier(event) || inField(event.target))
       return;
     const step = keySteps[event.key];
     if (step !== undefined) moveTo(addMonths(shown, step));
-    else if (event.key.toLowerCase() === 't') moveTo(today);
+    else if (event.key.toLowerCase() === 't') moveToToday();
   });
 
   monthSelect.subscribe('valueChange', ({ value }) => {

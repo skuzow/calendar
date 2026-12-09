@@ -189,10 +189,33 @@ describe('the phone layout', () => {
       '2027-01-15': 'Ski'
     });
 
-    document.querySelector<HTMLButtonElement>('[data-today]')!.click();
+    document.querySelector<HTMLButtonElement>('[data-step="-1"]')!.click();
 
     expect(selectedDays()).toEqual([december3]);
     expect(monthNotesRows()).toEqual(['24 Thu Trip']);
+  });
+
+  it.each([
+    [
+      'the Today button',
+      () => document.querySelector<HTMLButtonElement>('[data-today]')!.click()
+    ],
+    [
+      'T',
+      () =>
+        document.body.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 't', bubbles: true })
+        )
+    ]
+  ])('selects today when %s goes back to it', async (_, goToToday) => {
+    await renderPage(IndexPage);
+    document.querySelector<HTMLButtonElement>('[data-step="1"]')!.click();
+    dayButton('Sunday, january 3, 2027').click();
+
+    goToToday();
+
+    expect(selectedDays()).toEqual([december9]);
+    expect(dayEditorLabel()).toBe('Wednesday, december 9');
   });
 
   it('gives every control a 44px touch target', async () => {

@@ -71,14 +71,14 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
     count.textContent = t.noteCount(store.countIn(shown));
   };
 
-  const show = (month: YearMonth) => {
+  const show = (month: YearMonth, dayToSelect?: number) => {
     shown = month;
     for (const cell of grid.querySelectorAll('[data-day]')) cell.remove();
     grid.append(...monthGrid(month, today).flat().map(dayCell));
     name.textContent = monthName(locale, month.month);
     year.textContent = String(month.year);
     renderCount();
-    editor.show(month);
+    editor.show(month, dayToSelect);
   };
 
   const focusedKey = () => {
