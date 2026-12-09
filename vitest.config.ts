@@ -9,7 +9,7 @@ export default getViteConfig({
         test: {
           name: 'unit',
           environment: 'node',
-          include: ['src/**/*.test.ts'],
+          include: ['src/**/*.test.ts', '*.test.ts'],
           exclude: [...configDefaults.exclude, 'src/**/*.page.test.ts']
         }
       },
