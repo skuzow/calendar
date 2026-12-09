@@ -2,10 +2,9 @@ import { tv } from 'tailwind-variants';
 
 export const button = tv({
   base: [
-    'inline-flex items-center justify-center gap-1.5 rounded-md text-sm/none font-normal whitespace-nowrap',
+    'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md text-sm font-normal whitespace-nowrap',
     '[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
-    'transition-[color,background-color,box-shadow] duration-150 outline-none',
-    'focus-visible:outline-ink focus-visible:outline-2 focus-visible:outline-offset-2',
+    'focus-visible:shadow-ring-ink transition-[color,background-color,box-shadow] duration-150 outline-none',
     'disabled:pointer-events-none disabled:opacity-45',
     'data-disabled:pointer-events-none data-disabled:opacity-45'
   ],
@@ -17,16 +16,14 @@ export const button = tv({
       ghost: 'text-charcoal hover:bg-wash hover:text-ink bg-transparent'
     },
     size: {
-      sm: 'h-8 px-3',
-      md: 'h-10 px-4',
-      lg: 'h-11 px-4',
-      'icon-sm': 'size-8',
-      icon: 'size-10',
-      'icon-lg': 'size-11'
+      sm: 'h-8 px-3 max-sm:h-11',
+      md: 'h-10 px-4 max-sm:h-11',
+      'icon-sm': 'size-8 max-sm:size-11',
+      icon: 'size-10 max-sm:size-11'
     }
   },
   defaultVariants: {
     variant: 'default',
-    size: 'md'
+    size: 'sm'
   }
 });

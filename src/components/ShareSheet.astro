@@ -42,10 +42,7 @@ const t = dictionaryFor(locale);
       <span class="text-stone font-mono text-[11px]/[1.5] tracking-[0.071em] uppercase">
         {t.imageFormat}
       </span>
-      <Button
-        data-share-download
-        class="touch-target max-sm:h-11 max-sm:w-full"
-      >
+      <Button size="md" data-share-download class="touch-target max-sm:w-full">
         <Download stroke-width={1.5} aria-hidden="true" />
         {t.download}
       </Button>

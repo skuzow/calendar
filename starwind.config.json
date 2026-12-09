@@ -8,12 +8,6 @@
   },
   "components": [
     {
-      "name": "button",
-      "version": "3.0.4",
-      "framework": "astro",
-      "registry": "default"
-    },
-    {
       "name": "dialog",
       "version": "2.2.0",
       "framework": "astro",
@@ -28,6 +22,18 @@
     {
       "name": "textarea",
       "version": "1.4.2",
+      "framework": "astro",
+      "registry": "default"
+    },
+    {
+      "name": "button",
+      "version": "3.0.4",
+      "framework": "astro",
+      "registry": "default"
+    },
+    {
+      "name": "select",
+      "version": "2.3.0",
       "framework": "astro",
       "registry": "default"
     }

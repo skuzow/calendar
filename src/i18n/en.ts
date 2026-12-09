@@ -27,7 +27,12 @@ export const en = {
   dayChoice: (fullDate: string, year: number, noted: boolean) =>
     `${fullDate}, ${year}${noted ? ', with a note' : ''}`,
   monthNotes: 'This month',
-  noMonthNotes: 'Tap a day to write.'
+  noMonthNotes: 'Tap a day to write.',
+  today: 'Today',
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  month: 'Month',
+  year: 'Year'
 };
 
 export type Dictionary = typeof en;

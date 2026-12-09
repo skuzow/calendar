@@ -29,5 +29,10 @@ export const es: Dictionary = {
   dayChoice: (fullDate: string, year: number, noted: boolean) =>
     `${fullDate} de ${year}${noted ? ', con nota' : ''}`,
   monthNotes: 'Este mes',
-  noMonthNotes: 'Toca un día para escribir.'
+  noMonthNotes: 'Toca un día para escribir.',
+  today: 'Hoy',
+  previousMonth: 'Mes anterior',
+  nextMonth: 'Mes siguiente',
+  month: 'Mes',
+  year: 'Año'
 };

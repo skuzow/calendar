@@ -96,6 +96,23 @@ describe('sharing the Month Image', () => {
     expect(shareSheet().textContent).toContain('Compartir diciembre 2026');
   });
 
+  it('shares the Shown Month named in the address', async () => {
+    const saved = downloads();
+    window.history.replaceState(null, '', '/?month=2027-03');
+    await renderPage(EnglishPage);
+
+    button('Share').click();
+    await previewShown();
+    button('Download').click();
+    window.history.replaceState(null, '', '/');
+
+    expect(shareSheet().textContent).toContain('Share march 2027');
+    expect(drawing.drawMonthImage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ month: { year: 2027, month: 3 } })
+    );
+    expect(saved.map(({ name }) => name)).toEqual(['calendar-2027-03.png']);
+  });
+
   it('downloads calendar-YYYY-MM.png and says so', async () => {
     const saved = downloads();
     await renderPage(EnglishPage);
