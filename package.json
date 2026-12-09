@@ -8,7 +8,12 @@
     "preview": "astro preview",
     "typecheck": "astro check",
     "test": "vitest run",
-    "astro": "astro"
+    "astro": "astro",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --check .",
+    "format:fix": "prettier --write .",
+    "prepare": "husky"
   },
   "packageManager": "pnpm@12.26.0+sha512.5b4e5e08e703dcbc8bfe091e747d1cf70b3449d96da39137b050cb4904f3eaa4ce3cf9e45fb09a3290a64f03d8e8b370f95b90ef9a937fd00fb39f83348345a9",
   "dependencies": {
@@ -24,9 +29,23 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@eslint/css": "^2.0.1",
+    "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
+    "astro-eslint-parser": "^3.2.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-astro": "^3.2.3",
+    "globals": "^17.15.0",
     "happy-dom": "^21.0.4",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "^1.1.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "tailwind-csstree": "^0.4.3",
     "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
   }
 }

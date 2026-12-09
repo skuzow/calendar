@@ -35,13 +35,10 @@ const valueIn = (block: string, token: string) =>
   block.match(new RegExp(`--${token}:\\s*([^;]+);`))?.[1]?.trim();
 
 describe('theme tokens', () => {
-  it.each(designSystemColours)(
-    'gives %s a light and a dark value',
-    (token) => {
-      expect(valueIn(themeBlock(':root'), token)).toMatch(/^#[0-9a-f]{6}$/);
-      expect(valueIn(themeBlock('.dark'), token)).toMatch(/^#[0-9a-f]{6}$/);
-    }
-  );
+  it.each(designSystemColours)('gives %s a light and a dark value', (token) => {
+    expect(valueIn(themeBlock(':root'), token)).toMatch(/^#[0-9a-f]{6}$/);
+    expect(valueIn(themeBlock('.dark'), token)).toMatch(/^#[0-9a-f]{6}$/);
+  });
 
   it('switches paper and ink between the themes', () => {
     expect(valueIn(themeBlock(':root'), 'paper')).toBe('#fafafa');

@@ -9,7 +9,10 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = dictionaryFor(locale);
-const fonts = ['/fonts/Geist-Variable.woff2', '/fonts/GeistMono-Variable.woff2'];
+const fonts = [
+  '/fonts/Geist-Variable.woff2',
+  '/fonts/GeistMono-Variable.woff2'
+];
 ---
 
 <!doctype html>
@@ -19,17 +22,9 @@ const fonts = ['/fonts/Geist-Variable.woff2', '/fonts/GeistMono-Variable.woff2']
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{t.title}</title>
     <meta name="description" content={t.description} />
-    {
-      fonts.map((href) => (
-        <link
-          rel="preload"
-          href={href}
-          as="font"
-          type="font/woff2"
-          crossorigin
-        />
-      ))
-    }
+    {fonts.map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+    ))}
   </head>
   <body>
     <slot />
