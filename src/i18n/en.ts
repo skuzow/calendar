@@ -24,6 +24,12 @@ export const en = {
   download: 'Download',
   close: 'Close',
   imageDownloaded: 'Image downloaded',
+  copy: 'Copy',
+  shareFile: 'Share…',
+  imageCopied: 'Image copied',
+  imageShared: 'Image shared',
+  shareFailed: 'Couldn’t share. Try downloading it.',
+  copyFailed: 'This browser can’t copy images. Download it instead.',
   dayChoice: (fullDate: string, year: number, noted: boolean) =>
     `${fullDate}, ${year}${noted ? ', with a note' : ''}`,
   monthNotes: 'This month',

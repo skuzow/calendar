@@ -1,0 +1,194 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { startOn } from '@/testing/days';
+import { renderPage } from '@/testing/page';
+import { atPhoneWidth } from '@/testing/phone';
+import {
+  abortError,
+  primaryAction,
+  sheetAction,
+  shareSheet,
+  toastText,
+  previewShown,
+  restoreBrowser,
+  stubFileSharing,
+  stubImageClipboard,
+  visibleActions,
+  withoutFileSharing,
+  withoutImageClipboard
+} from '@/testing/share';
+import EnglishPage from './index.astro';
+
+const drawing = vi.hoisted(() => ({
+  drawMonthImage: vi.fn(async () => new Blob(['png'], { type: 'image/png' }))
+}));
+
+vi.mock('@/scripts/draw-month-image', () => drawing);
+
+const openShareSheet = async () => {
+  await renderPage(EnglishPage);
+  document.querySelector<HTMLButtonElement>('[data-share]')!.click();
+  await previewShown();
+};
+
+beforeEach(() => {
+  localStorage.clear();
+  startOn(new Date(2026, 11, 9, 10, 0));
+});
+
+afterEach(() => {
+  restoreBrowser();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe('share sheet actions follow what the browser can do', () => {
+  it('offers Copy, Download and Share… with Share… primary when it can share files and copy images', async () => {
+    stubFileSharing(true);
+    stubImageClipboard();
+    await openShareSheet();
+
+    expect(visibleActions()).toEqual(['Copy', 'Download', 'Share…']);
+    expect(primaryAction()).toEqual(['Share…']);
+  });
+
+  it('hides Share… and makes Download primary when it cannot share files', async () => {
+    stubFileSharing(false);
+    stubImageClipboard();
+    await openShareSheet();
+
+    expect(visibleActions()).toEqual(['Copy', 'Download']);
+    expect(primaryAction()).toEqual(['Download']);
+  });
+
+  it('hides Share… when the browser has no share menu at all', async () => {
+    withoutFileSharing();
+    stubImageClipboard();
+    await openShareSheet();
+
+    expect(visibleActions()).toEqual(['Copy', 'Download']);
+    expect(primaryAction()).toEqual(['Download']);
+  });
+
+  it('hides Copy when it cannot write images to the clipboard', async () => {
+    stubFileSharing(true);
+    withoutImageClipboard();
+    await openShareSheet();
+
+    expect(visibleActions()).toEqual(['Download', 'Share…']);
+    expect(primaryAction()).toEqual(['Share…']);
+  });
+
+  it('offers only Download, as primary, when it can neither share nor copy', async () => {
+    withoutFileSharing();
+    withoutImageClipboard();
+    await openShareSheet();
+
+    expect(visibleActions()).toEqual(['Download']);
+    expect(primaryAction()).toEqual(['Download']);
+  });
+});
+
+const settled = async (spy: { mock: { results: { value: unknown }[] } }) => {
+  await Promise.allSettled(spy.mock.results.map(({ value }) => value));
+  await Promise.resolve();
+};
+
+describe('sharing through the device share menu', () => {
+  it('hands the Month Image to the share menu and says it was shared', async () => {
+    const share = stubFileSharing(true);
+    await openShareSheet();
+
+    sheetAction('Share…').click();
+
+    await vi.waitFor(() => expect(toastText()).toContain('Image shared'));
+    const [{ files }] = share.mock.calls[0]!;
+    expect(files?.map(({ name, type }) => ({ name, type }))).toEqual([
+      { name: 'calendar-2026-12.png', type: 'image/png' }
+    ]);
+  });
+
+  it('says nothing when the share menu is cancelled', async () => {
+    const share = stubFileSharing(true, async () => {
+      throw abortError();
+    });
+    await openShareSheet();
+
+    sheetAction('Share…').click();
+    await settled(share);
+
+    expect(share).toHaveBeenCalledOnce();
+    expect(toastText()).toBe('');
+  });
+
+  it('suggests downloading when sharing fails', async () => {
+    stubFileSharing(true, async () => {
+      throw new DOMException('Not allowed', 'NotAllowedError');
+    });
+    await openShareSheet();
+
+    sheetAction('Share…').click();
+
+    await vi.waitFor(() =>
+      expect(toastText()).toContain('Couldn’t share. Try downloading it.')
+    );
+  });
+});
+
+describe('copying the Month Image', () => {
+  it('writes the PNG to the clipboard and says it was copied', async () => {
+    const write = stubImageClipboard();
+    await openShareSheet();
+
+    sheetAction('Copy').click();
+
+    await vi.waitFor(() => expect(toastText()).toContain('Image copied'));
+    const [[item]] = write.mock.calls[0]!;
+    expect(Object.keys(item!.items)).toEqual(['image/png']);
+    expect(await item!.items['image/png']!.text()).toBe('png');
+  });
+
+  it('suggests downloading when the browser refuses to copy the image', async () => {
+    stubImageClipboard(async () => {
+      throw new DOMException('Not allowed', 'NotAllowedError');
+    });
+    await openShareSheet();
+
+    sheetAction('Copy').click();
+
+    await vi.waitFor(() =>
+      expect(toastText()).toContain(
+        'This browser can’t copy images. Download it instead.'
+      )
+    );
+  });
+});
+
+describe('the share sheet on a phone', () => {
+  const phoneClasses = (element: Element) =>
+    [...element.classList].filter(
+      (name) => !name.includes(':') || name.startsWith('max-sm:')
+    );
+
+  it('is a bottom sheet with Copy and Download side by side and Share… full width below, all 44px', async () => {
+    atPhoneWidth();
+    stubFileSharing(true);
+    stubImageClipboard();
+    await openShareSheet();
+
+    expect(phoneClasses(shareSheet())).toEqual(
+      expect.arrayContaining(['inset-x-0', 'bottom-0', 'w-full'])
+    );
+    for (const name of ['Copy', 'Download'])
+      expect(phoneClasses(sheetAction(name))).toEqual(
+        expect.arrayContaining(['max-sm:flex-1', 'max-sm:h-11', 'touch-target'])
+      );
+    expect(phoneClasses(sheetAction('Share…'))).toEqual(
+      expect.arrayContaining([
+        'max-sm:basis-full',
+        'max-sm:h-11',
+        'touch-target'
+      ])
+    );
+    expect(visibleActions()).toEqual(['Copy', 'Download', 'Share…']);
+  });
+});

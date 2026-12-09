@@ -1,5 +1,7 @@
 ---
+import Copy from '@tabler/icons/outline/copy.svg';
 import Download from '@tabler/icons/outline/download.svg';
+import Share from '@tabler/icons/outline/share-2.svg';
 import { Button } from '@/components/starwind/button';
 import {
   Dialog,
@@ -42,10 +44,34 @@ const t = dictionaryFor(locale);
       <span class="text-stone font-mono text-[11px]/[1.5] tracking-[0.071em] uppercase">
         {t.imageFormat}
       </span>
-      <Button size="md" data-share-download class="touch-target max-sm:w-full">
-        <Download stroke-width={1.5} aria-hidden="true" />
-        {t.download}
-      </Button>
+      <div class="flex flex-wrap gap-2 max-sm:w-full">
+        <Button
+          size="md"
+          variant="outline"
+          data-share-copy
+          class="touch-target max-sm:flex-1"
+        >
+          <Copy stroke-width={1.5} aria-hidden="true" />
+          {t.copy}
+        </Button>
+        <Button
+          size="md"
+          variant="outline"
+          data-share-download
+          class="touch-target max-sm:flex-1"
+        >
+          <Download stroke-width={1.5} aria-hidden="true" />
+          {t.download}
+        </Button>
+        <Button
+          size="md"
+          data-share-file
+          class="touch-target max-sm:basis-full"
+        >
+          <Share stroke-width={1.5} aria-hidden="true" />
+          {t.shareFile}
+        </Button>
+      </div>
     </DialogFooter>
   </DialogContent>
 </Dialog>

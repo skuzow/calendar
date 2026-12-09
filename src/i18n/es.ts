@@ -26,6 +26,12 @@ export const es: Dictionary = {
   download: 'Descargar',
   close: 'Cerrar',
   imageDownloaded: 'Imagen descargada',
+  copy: 'Copiar',
+  shareFile: 'Compartir…',
+  imageCopied: 'Imagen copiada',
+  imageShared: 'Imagen compartida',
+  shareFailed: 'No se pudo compartir. Prueba a descargarla.',
+  copyFailed: 'El navegador no deja copiar imágenes. Descárgala.',
   dayChoice: (fullDate: string, year: number, noted: boolean) =>
     `${fullDate} de ${year}${noted ? ', con nota' : ''}`,
   monthNotes: 'Este mes',

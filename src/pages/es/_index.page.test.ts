@@ -18,7 +18,13 @@ const pageText = () =>
     )
   ].join('\n');
 
-const shownAfterAnAction: (keyof Dictionary)[] = ['imageDownloaded'];
+const shownAfterAnAction: (keyof Dictionary)[] = [
+  'imageDownloaded',
+  'imageCopied',
+  'imageShared',
+  'shareFailed',
+  'copyFailed'
+];
 
 const visibleStrings = (dictionary: Dictionary) =>
   Object.entries(dictionary)
