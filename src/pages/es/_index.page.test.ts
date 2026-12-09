@@ -26,9 +26,20 @@ const shownAfterAnAction: (keyof Dictionary)[] = [
   'copyFailed'
 ];
 
+const shownOnTheNotFoundPage: (keyof Dictionary)[] = [
+  'pageNotFound',
+  'noPageHere',
+  'backToCalendar'
+];
+
 const visibleStrings = (dictionary: Dictionary) =>
   Object.entries(dictionary)
-    .filter(([key]) => !shownAfterAnAction.includes(key as keyof Dictionary))
+    .filter(
+      ([key]) =>
+        ![...shownAfterAnAction, ...shownOnTheNotFoundPage].includes(
+          key as keyof Dictionary
+        )
+    )
     .map(([, value]) => value)
     .filter((value): value is string => typeof value === 'string');
 
@@ -82,6 +93,17 @@ describe('language', () => {
 
     expect(languageLink('Español').getAttribute('aria-current')).toBe('page');
     expect(languageLink('English').hasAttribute('aria-current')).toBe(false);
+  });
+
+  it('labels the notifications region in Spanish on /es/', async () => {
+    visitAt('/es/');
+    await renderPage(SpanishPage);
+
+    expect(
+      document
+        .querySelector('[data-sw-toast-viewport]')
+        ?.getAttribute('aria-label')
+    ).toBe('Notificaciones');
   });
 
   it('links to the other language keeping the Shown Month', async () => {

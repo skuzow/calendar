@@ -40,5 +40,9 @@ export const es: Dictionary = {
   previousMonth: 'Mes anterior',
   nextMonth: 'Mes siguiente',
   month: 'Mes',
-  year: 'Año'
+  year: 'Año',
+  notifications: 'Notificaciones',
+  pageNotFound: 'Página no encontrada',
+  noPageHere: 'No hay ninguna página en esta dirección.',
+  backToCalendar: 'Volver al calendario'
 };

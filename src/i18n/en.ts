@@ -38,7 +38,11 @@ export const en = {
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
   month: 'Month',
-  year: 'Year'
+  year: 'Year',
+  notifications: 'Notifications',
+  pageNotFound: 'Page not found',
+  noPageHere: 'There is no page at this address.',
+  backToCalendar: 'Back to the calendar'
 };
 
 export type Dictionary = typeof en;
