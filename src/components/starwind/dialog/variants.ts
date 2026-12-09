@@ -21,7 +21,7 @@ export const dialogContent = tv({
 });
 
 export const dialogCloseButton = tv({
-  base: 'absolute end-4 top-4'
+  base: 'touch-target absolute end-4 top-4'
 });
 
 export const dialogDescription = tv({

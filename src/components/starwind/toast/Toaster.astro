@@ -8,24 +8,10 @@ import { toastContent, toastItem, toastTitle, toastViewport } from './variants';
 
 type Props = HTMLAttributes<'div'> & {
   limit?: number;
-  gap?: string;
-  peek?: string;
   duration?: number;
 };
 
-const {
-  class: className,
-  duration = 2400,
-  gap = '0.5rem',
-  limit = 3,
-  peek = '1rem',
-  style,
-  ...rest
-} = Astro.props;
-
-const viewportStyle = [`--gap: ${gap}`, `--peek: ${peek}`, style]
-  .filter(Boolean)
-  .join('; ');
+const { class: className, duration = 2400, limit = 3, ...rest } = Astro.props;
 ---
 
 <ToastPrimitive.Viewport
@@ -33,7 +19,6 @@ const viewportStyle = [`--gap: ${gap}`, `--peek: ${peek}`, style]
   duration={duration}
   limit={limit}
   position="bottom-center"
-  style={viewportStyle}
   {...rest}
   data-slot="toast-viewport"
 >

@@ -188,6 +188,13 @@
   --ring-ink: 0 0 0 1px #ededed;
 }
 
+@utility touch-target {
+  @variant max-sm {
+    min-width: --spacing(11);
+    min-height: --spacing(11);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-outline;

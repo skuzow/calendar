@@ -2,6 +2,8 @@ export const en = {
   title: 'Calendar',
   description:
     'A monthly calendar you write in place and share as an image. Your Notes stay in your browser.',
+  ogLocale: 'en_US',
+  ogImageAlt: 'Calendar. Write in each day. Share the month as an image.',
   home: 'Calendar',
   monthGrid: 'Month',
   footer: 'Notes stay only in this browser.',
@@ -21,7 +23,11 @@ export const en = {
   imageFormat: 'PNG 1920 × 1080',
   download: 'Download',
   close: 'Close',
-  imageDownloaded: 'Image downloaded'
+  imageDownloaded: 'Image downloaded',
+  dayChoice: (fullDate: string, year: number, noted: boolean) =>
+    `${fullDate}, ${year}${noted ? ', with a note' : ''}`,
+  monthNotes: 'This month',
+  noMonthNotes: 'Tap a day to write.'
 };
 
 export type Dictionary = typeof en;

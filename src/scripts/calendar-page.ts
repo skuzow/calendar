@@ -1,5 +1,5 @@
 import type { Locale } from '@/i18n';
-import { createNoteStore } from '@/lib/note-store';
+import { createNoteStore, NOTES_KEY } from '@/lib/note-store';
 import { mountMonthView } from './month-view';
 import { setUpShareSheet } from './share-sheet';
 import { setUpThemeSwitch } from './theme-switch';
@@ -25,5 +25,8 @@ const view = mountMonthView({ locale, store, today });
 
 view.show(today);
 window.addEventListener('pagehide', store.flush);
+window.addEventListener('storage', (event) => {
+  if (event.key === NOTES_KEY || event.key === null) view.syncFromStorage();
+});
 setUpThemeSwitch();
 setUpShareSheet({ locale, store, shownMonth: view.shown });

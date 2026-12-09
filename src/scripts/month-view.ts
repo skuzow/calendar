@@ -7,6 +7,7 @@ import {
   type YearMonth
 } from '@/lib/month-grid';
 import type { NoteStore } from '@/lib/note-store';
+import { mountDayEditor } from './day-editor';
 
 export const SAVED_FLASH_MS = 1600;
 
@@ -33,6 +34,7 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
   const year = required<HTMLElement>('[data-year]', document);
   const count = required<HTMLElement>('[data-note-count]', document);
   const saved = required<HTMLElement>('[data-saved]', document);
+  const editor = mountDayEditor({ locale, store, today, grid });
   let shown: YearMonth = today;
   let savedFlash: ReturnType<typeof setTimeout> | undefined;
 
@@ -48,10 +50,13 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
       '0'
     );
     const field = required<HTMLTextAreaElement>('[data-note]', cell);
+    const pick = required<HTMLButtonElement>('[data-pick]', cell);
     if (!day.inMonth) {
       field.remove();
+      pick.remove();
       return cell;
     }
+    pick.dataset.key = day.key;
     field.setAttribute(
       'aria-label',
       t.dayNotes(fullDate(locale, day.key), day.date.year)
@@ -73,6 +78,26 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
     name.textContent = monthName(locale, month.month);
     year.textContent = String(month.year);
     renderCount();
+    editor.show(month);
+  };
+
+  const focusedKey = () => {
+    const focused = document.activeElement;
+    return focused instanceof HTMLTextAreaElement && grid.contains(focused)
+      ? focused.dataset.key
+      : editor.typingKey();
+  };
+
+  const syncFromStorage = () => {
+    const typing = focusedKey();
+    store.reload(typing);
+    for (const field of grid.querySelectorAll<HTMLTextAreaElement>(
+      'textarea[data-key]'
+    ))
+      if (field.dataset.key !== typing)
+        field.value = store.note(field.dataset.key!);
+    renderCount();
+    editor.synced();
   };
 
   const flashSaved = () => {
@@ -85,13 +110,19 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
 
   grid.addEventListener('input', (event) => {
     const field = event.target;
-    if (field instanceof HTMLTextAreaElement && field.dataset.key)
-      store.write(field.dataset.key, field.value);
+    if (!(field instanceof HTMLTextAreaElement) || !field.dataset.key) return;
+    store.write(field.dataset.key, field.value);
+    editor.noteTyped(field.dataset.key, field.value);
   });
 
   grid.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     if (event.target instanceof HTMLTextAreaElement) return;
+    const pick = event.target.closest<HTMLButtonElement>('button[data-pick]');
+    if (pick?.dataset.key) {
+      editor.select(pick.dataset.key);
+      return;
+    }
     event.target
       .closest('[data-day]')
       ?.querySelector<HTMLTextAreaElement>('[data-note]')
@@ -108,5 +139,5 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
     flashSaved();
   });
 
-  return { show, shown: () => shown };
+  return { show, shown: () => shown, syncFromStorage };
 };

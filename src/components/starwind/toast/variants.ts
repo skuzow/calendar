@@ -30,7 +30,7 @@ export const toastTitle = tv({
 
 export const toastViewport = tv({
   base: [
-    'fixed z-50 flex w-80 max-w-[calc(100%-32px)] outline-none',
+    'fixed z-50 flex w-80 [--gap:0.5rem] [--peek:1rem] max-w-[calc(100%-32px)] outline-none',
     'data-[position=bottom-center]:bottom-6 data-[position=bottom-center]:left-1/2 data-[position=bottom-center]:-translate-x-1/2'
   ]
 });
