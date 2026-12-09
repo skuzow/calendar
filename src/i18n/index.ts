@@ -1,8 +1,19 @@
 import { en, type Dictionary } from './en';
+import { es } from './es';
 
-export type Locale = 'en';
+export const locales = ['en', 'es'] as const;
 
-const dictionaries: Record<Locale, Dictionary> = { en };
+export type Locale = (typeof locales)[number];
+
+const dictionaries: Record<Locale, Dictionary> = { en, es };
 
 export const dictionaryFor = (locale: Locale): Dictionary =>
   dictionaries[locale];
+
+export const languages: Record<
+  Locale,
+  { code: string; name: string; home: string }
+> = {
+  es: { code: 'ES', name: 'Español', home: '/es/' },
+  en: { code: 'EN', name: 'English', home: '/' }
+};

@@ -1,1 +1,1 @@
-export {};
+import './language-switch';
