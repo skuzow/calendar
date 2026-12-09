@@ -37,13 +37,13 @@ export const selectedDays = () =>
     .filter((button) => button.getAttribute('aria-pressed') === 'true')
     .map((button) => button.getAttribute('aria-label'));
 
-const hasDot = (day: Element) => {
+const hasDot = (day: HTMLElement) => {
   const dot = day.querySelector('[data-dot]');
-  return dot !== null && day.hasAttribute('data-noted');
+  return dot !== null && 'noted' in day.dataset;
 };
 
 export const daysWithDot = () =>
-  [...document.querySelectorAll('[data-day]')]
+  [...document.querySelectorAll<HTMLElement>('[data-day]')]
     .filter(hasDot)
     .map((day) => day.querySelector('[data-numeral]')!.textContent!.trim());
 

@@ -12,8 +12,11 @@ export const en = {
   lightTheme: 'Light theme',
   darkTheme: 'Dark theme',
   dayNote: (fullDate: string, year: number) => `Note for ${fullDate}, ${year}`,
-  noteCount: (count: number) =>
-    count === 0 ? 'No notes' : count === 1 ? '1 note' : `${count} notes`,
+  noteCount: (count: number) => {
+    if (count === 0) return 'No notes';
+    if (count === 1) return '1 note';
+    return `${count} notes`;
+  },
   saved: 'Saved',
   share: 'Share',
   shareMonth: (month: string, year: number) => `Share ${month} ${year}`,

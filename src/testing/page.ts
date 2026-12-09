@@ -8,9 +8,8 @@ const calendarPageScript: ClientScript = () =>
   import('@/scripts/calendar-page');
 
 const copyAttributes = (from: Element, to: Element) => {
-  for (const { name } of [...to.attributes]) to.removeAttribute(name);
-  for (const { name, value } of [...from.attributes])
-    to.setAttribute(name, value);
+  for (const name of to.getAttributeNames()) to.removeAttribute(name);
+  for (const { name, value } of from.attributes) to.setAttribute(name, value);
 };
 
 const isInlineClassicScript = (script: HTMLScriptElement) =>

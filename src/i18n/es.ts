@@ -15,8 +15,11 @@ export const es: Dictionary = {
   darkTheme: 'Tema oscuro',
   dayNote: (fullDate: string, year: number) =>
     `Nota del ${fullDate} de ${year}`,
-  noteCount: (count: number) =>
-    count === 0 ? 'Sin notas' : count === 1 ? '1 nota' : `${count} notas`,
+  noteCount: (count: number) => {
+    if (count === 0) return 'Sin notas';
+    if (count === 1) return '1 nota';
+    return `${count} notas`;
+  },
   saved: 'Guardado',
   share: 'Compartir',
   shareMonth: (month: string, year: number) => `Compartir ${month} ${year}`,

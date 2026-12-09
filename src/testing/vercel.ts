@@ -39,7 +39,7 @@ const fullMatch = (pattern: string, value: string) =>
   new RegExp(`^(?:${pattern})$`).test(value);
 
 const sourceMatches = (source: string, pathname: string) =>
-  fullMatch(source.replace(/:path\*/g, '.*'), pathname);
+  fullMatch(source.replaceAll(':path*', '.*'), pathname);
 
 const requestValue = (condition: Condition, visit: Visit, url: URL) => {
   if (condition.type === 'host') return url.host;
