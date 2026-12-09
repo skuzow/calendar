@@ -149,9 +149,9 @@ const wrapNote = (
   return kept;
 };
 
-const numeralTone = (inMonth: boolean, note: string): ImageToken => {
+const numeralToken = (inMonth: boolean, hasNote: boolean): ImageToken => {
   if (!inMonth) return 'ash';
-  return note ? 'ink' : 'graphite';
+  return hasNote ? 'ink' : 'graphite';
 };
 
 const halfPixel = (value: number) => Math.round(value) + 0.5;
@@ -202,7 +202,7 @@ export const monthImage = ({
           x: textX,
           y: y + 32,
           font: imageFonts.numeral,
-          color: color(numeralTone(day.inMonth, note))
+          color: color(numeralToken(day.inMonth, note !== ''))
         },
         lines: note
           ? wrapNote(note, maxLines, fitsNote).map((text, index) => ({
