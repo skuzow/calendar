@@ -4,6 +4,8 @@ export const es: Dictionary = {
   title: 'Calendar',
   description:
     'Un calendario mensual que escribes en el sitio y compartes como imagen. Tus notas se quedan en tu navegador.',
+  ogLocale: 'es_ES',
+  ogImageAlt: 'Calendar. Escribe en cada día. Comparte el mes como imagen.',
   home: 'Calendar',
   monthGrid: 'Mes',
   footer: 'Las notas solo se guardan en este navegador.',

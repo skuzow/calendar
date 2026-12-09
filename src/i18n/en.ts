@@ -2,6 +2,8 @@ export const en = {
   title: 'Calendar',
   description:
     'A monthly calendar you write in place and share as an image. Your Notes stay in your browser.',
+  ogLocale: 'en_US',
+  ogImageAlt: 'Calendar. Write in each day. Share the month as an image.',
   home: 'Calendar',
   monthGrid: 'Month',
   footer: 'Notes stay only in this browser.',

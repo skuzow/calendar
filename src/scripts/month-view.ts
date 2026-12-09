@@ -75,6 +75,24 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
     renderCount();
   };
 
+  const focusedKey = () => {
+    const focused = document.activeElement;
+    return focused instanceof HTMLTextAreaElement && grid.contains(focused)
+      ? focused.dataset.key
+      : undefined;
+  };
+
+  const syncFromStorage = () => {
+    const typing = focusedKey();
+    store.reload(typing);
+    for (const field of grid.querySelectorAll<HTMLTextAreaElement>(
+      'textarea[data-key]'
+    ))
+      if (field.dataset.key !== typing)
+        field.value = store.note(field.dataset.key!);
+    renderCount();
+  };
+
   const flashSaved = () => {
     saved.hidden = false;
     clearTimeout(savedFlash);
@@ -108,5 +126,5 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
     flashSaved();
   });
 
-  return { show };
+  return { show, syncFromStorage };
 };

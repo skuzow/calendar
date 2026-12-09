@@ -1,0 +1,34 @@
+---
+import type { Locale } from '@/i18n';
+import { defaultLocale, dictionaryFor, locales } from '@/i18n';
+import { ogImageUrl, pageUrl } from '@/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = dictionaryFor(locale);
+const url = pageUrl(locale);
+const alternates = [
+  ...locales.map((hreflang) => ({ hreflang, href: pageUrl(hreflang) })),
+  { hreflang: 'x-default', href: pageUrl(defaultLocale) }
+];
+---
+
+<link rel="canonical" href={url} />
+{alternates.map(({ hreflang, href }) => (
+  <link rel="alternate" hreflang={hreflang} href={href} />
+))}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={t.title} />
+<meta property="og:locale" content={t.ogLocale} />
+<meta property="og:title" content={t.title} />
+<meta property="og:description" content={t.description} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={ogImageUrl(locale)} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={t.ogImageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
