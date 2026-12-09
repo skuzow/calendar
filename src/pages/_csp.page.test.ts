@@ -23,14 +23,21 @@ const directives = (pathname: string) => {
   );
 };
 
-const inlineScripts = async (page: (typeof pages)[number][1]) => {
+const rendered = async (page: (typeof pages)[number][1]) => {
   const container = await AstroContainer.create();
   const html = await container.renderToString(page);
-  const rendered = new DOMParser().parseFromString(html, 'text/html');
-  return [...rendered.querySelectorAll('script:not([src])')].map(
+  return new DOMParser().parseFromString(html, 'text/html');
+};
+
+const inlineScripts = async (page: (typeof pages)[number][1]) =>
+  [...(await rendered(page)).querySelectorAll('script:not([src])')].map(
     (script) => script.textContent ?? ''
   );
-};
+
+const inlineStyles = async (page: (typeof pages)[number][1]) =>
+  [...(await rendered(page)).querySelectorAll('style, [style]')].map(
+    (element) => element.outerHTML
+  );
 
 const sha256 = (source: string) =>
   `'sha256-${createHash('sha256').update(source).digest('base64')}'`;
@@ -42,6 +49,11 @@ describe.each(pages)('Content-Security-Policy on %s', (pathname, page) => {
     expect(scripts.length).toBeGreaterThan(0);
     for (const script of scripts)
       expect(directives(pathname).get('script-src')).toContain(sha256(script));
+  });
+
+  it('holds no inline styles, because style-src allows only the site itself', async () => {
+    expect(directives(pathname).get('style-src')).toEqual(["'self'"]);
+    expect(await inlineStyles(page)).toEqual([]);
   });
 
   it('allows nothing but the site itself, hashed scripts and drawn images', () => {

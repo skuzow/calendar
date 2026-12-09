@@ -1,5 +1,4 @@
 ---
-import SelectPrimitive from '@starwind-ui/astro/select';
 import type { HTMLAttributes } from 'astro/types';
 import { select } from './variants';
 
@@ -32,20 +31,33 @@ const {
 } = Astro.props;
 ---
 
-<SelectPrimitive.Root
-  class={select({ class: className })}
-  autoComplete={autoComplete}
-  defaultOpen={defaultOpen}
-  defaultValue={defaultValue}
-  disabled={disabled}
-  form={form}
-  highlightItemOnHover={highlightItemOnHover}
-  modal={modal}
-  name={name}
-  readOnly={readOnly}
-  required={required}
+<div
   {...rest}
+  class={select({ class: className })}
+  data-sw-select
+  data-autocomplete={autoComplete}
+  data-default-open={defaultOpen ? 'true' : undefined}
+  data-default-value={defaultValue ?? undefined}
+  data-disabled={disabled ? '' : undefined}
+  data-form={form}
+  data-highlight-item-on-hover={highlightItemOnHover ? 'true' : 'false'}
+  data-modal={modal ? 'true' : 'false'}
+  data-name={name}
+  data-readonly={readOnly ? '' : undefined}
+  data-required={required ? '' : undefined}
+  data-state={defaultOpen ? 'open' : 'closed'}
   data-slot="select"
 >
+  <input
+    data-sw-select-input
+    type={required ? undefined : 'hidden'}
+    class="sr-only"
+    autocomplete={autoComplete}
+    form={form}
+    name={name}
+    value={defaultValue ?? ''}
+    aria-hidden="true"
+    tabindex="-1"
+  />
   <slot />
-</SelectPrimitive.Root>
+</div>

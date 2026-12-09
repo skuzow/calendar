@@ -7,19 +7,33 @@ import ToastPrimitive from '@starwind-ui/astro/toast';
 import { toastContent, toastItem, toastTitle, toastViewport } from './variants';
 
 type Props = HTMLAttributes<'div'> & {
+  label: string;
   limit?: number;
   duration?: number;
 };
 
-const { class: className, duration = 2400, limit = 3, ...rest } = Astro.props;
+const {
+  class: className,
+  label,
+  duration = 2400,
+  limit = 3,
+  ...rest
+} = Astro.props;
 ---
 
-<ToastPrimitive.Viewport
-  class={toastViewport({ class: className })}
-  duration={duration}
-  limit={limit}
-  position="bottom-center"
+<div
   {...rest}
+  class={toastViewport({ class: className })}
+  data-sw-toast-viewport
+  data-position="bottom-center"
+  data-limit={limit}
+  data-duration={duration}
+  role="region"
+  aria-live="polite"
+  aria-atomic="false"
+  aria-relevant="additions text"
+  aria-label={label}
+  tabindex="-1"
   data-slot="toast-viewport"
 >
   <slot>
@@ -43,4 +57,4 @@ const { class: className, duration = 2400, limit = 3, ...rest } = Astro.props;
       </ToastPrimitive.Root>
     </ToastPrimitive.Template>
   </slot>
-</ToastPrimitive.Viewport>
+</div>
