@@ -13,9 +13,18 @@ const copyAttributes = (from: Element, to: Element) => {
     to.setAttribute(name, value);
 };
 
-const withoutScripts = (rendered: Document) => {
-  for (const script of rendered.querySelectorAll('script')) script.remove();
+const isInlineClassicScript = (script: HTMLScriptElement) =>
+  !script.src && (!script.type || script.type === 'text/javascript');
+
+const withoutModuleScripts = (rendered: Document) => {
+  for (const script of rendered.querySelectorAll('script'))
+    if (!isInlineClassicScript(script)) script.remove();
   return rendered;
+};
+
+const runInlineScripts = () => {
+  for (const script of document.querySelectorAll('script'))
+    new Function(script.textContent ?? '')();
 };
 
 export const renderPage = async (
@@ -24,13 +33,14 @@ export const renderPage = async (
 ) => {
   const container = await AstroContainer.create();
   const html = await container.renderToString(page);
-  const rendered = withoutScripts(
+  const rendered = withoutModuleScripts(
     new DOMParser().parseFromString(html, 'text/html')
   );
 
   copyAttributes(rendered.documentElement, document.documentElement);
   document.head.innerHTML = rendered.head.innerHTML;
   document.body.innerHTML = rendered.body.innerHTML;
+  runInlineScripts();
 
   vi.resetModules();
   await clientScript();

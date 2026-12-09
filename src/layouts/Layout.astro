@@ -2,6 +2,7 @@
 import '@/styles/starwind.css';
 import type { Locale } from '@/i18n';
 import { dictionaryFor } from '@/i18n';
+import { themeBootScript } from '@/scripts/theme';
 
 interface Props {
   locale: Locale;
@@ -20,6 +21,7 @@ const fonts = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={themeBootScript} />
     <title>{t.title}</title>
     <meta name="description" content={t.description} />
     {fonts.map((href) => (

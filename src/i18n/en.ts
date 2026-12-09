@@ -4,7 +4,10 @@ export const en = {
     'A monthly calendar you write in place and share as an image. Your Notes stay in your browser.',
   home: 'Calendar',
   monthGrid: 'Month',
-  footer: 'Notes stay only in this browser.'
+  footer: 'Notes stay only in this browser.',
+  theme: 'Theme',
+  lightTheme: 'Light theme',
+  darkTheme: 'Dark theme'
 };
 
 export type Dictionary = typeof en;
