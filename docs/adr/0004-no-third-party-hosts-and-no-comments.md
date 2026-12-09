@@ -12,7 +12,7 @@ Pages load nothing from a third-party host: fonts are self-hosted (Geist and Gei
 
 The product promises that nothing is sent anywhere. Every third-party request tells someone else that a person visited, and the site has no account, consent banner or privacy policy to cover it.
 
-A new font, image, script or stylesheet from another host, analytics of any kind, or a new cookie or storage entry needs this ADR changed first. The CSP in `vercel.json` allows only the site itself, so such a change also fails in production once that CSP is in place.
+A new font, image, script or stylesheet from another host, analytics of any kind, or a new cookie or storage entry needs this ADR changed first. The CSP in `vercel.json` allows only the site itself and the hash of the inline theme script, so such a change also fails in production. The build never inlines stylesheets or small scripts (`astro.config.mjs`), because the CSP would block them, and a test fails when an inline script's hash is missing from the CSP.
 
 ## Comments are banned unless they say why
 

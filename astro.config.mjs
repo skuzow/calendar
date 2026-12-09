@@ -9,7 +9,11 @@ export default defineConfig({
     defaultLocale: 'en',
     routing: { prefixDefaultLocale: false }
   },
+  build: {
+    inlineStylesheets: 'never'
+  },
   vite: {
+    build: { assetsInlineLimit: 0 },
     plugins: [tailwindcss()]
   }
 });
