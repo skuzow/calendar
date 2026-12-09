@@ -1,6 +1,7 @@
 import type { Locale } from '@/i18n';
 import { createNoteStore } from '@/lib/note-store';
 import { mountMonthView } from './month-view';
+import { setUpShareSheet } from './share-sheet';
 import { setUpThemeSwitch } from './theme-switch';
 import './language-switch';
 
@@ -19,12 +20,10 @@ const today = {
   day: now.getDate()
 };
 const store = createNoteStore(browserStorage());
-const view = mountMonthView({
-  locale: document.documentElement.lang as Locale,
-  store,
-  today
-});
+const locale = document.documentElement.lang as Locale;
+const view = mountMonthView({ locale, store, today });
 
 view.show(today);
 window.addEventListener('pagehide', store.flush);
 setUpThemeSwitch();
+setUpShareSheet({ locale, store, shownMonth: view.shown });

@@ -108,5 +108,5 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
     flashSaved();
   });
 
-  return { show };
+  return { show, shown: () => shown };
 };

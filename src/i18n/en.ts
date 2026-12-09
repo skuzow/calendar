@@ -13,7 +13,15 @@ export const en = {
     `Notes for ${fullDate}, ${year}`,
   noteCount: (count: number) =>
     count === 0 ? 'No notes' : count === 1 ? '1 note' : `${count} notes`,
-  saved: 'Saved'
+  saved: 'Saved',
+  share: 'Share',
+  shareMonth: (month: string, year: number) => `Share ${month} ${year}`,
+  monthImage: (month: string, year: number) =>
+    `Image of ${month} ${year} with its notes`,
+  imageFormat: 'PNG 1920 × 1080',
+  download: 'Download',
+  close: 'Close',
+  imageDownloaded: 'Image downloaded'
 };
 
 export type Dictionary = typeof en;

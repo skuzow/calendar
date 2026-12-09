@@ -1,0 +1,112 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { dayField, startOn, typeInto } from '@/testing/days';
+import { renderPage } from '@/testing/page';
+import EnglishPage from './index.astro';
+import SpanishPage from './es/index.astro';
+
+const drawing = vi.hoisted(() => ({
+  drawMonthImage: vi.fn(async () => new Blob(['png'], { type: 'image/png' }))
+}));
+
+vi.mock('@/scripts/draw-month-image', () => drawing);
+
+const button = (name: string) => {
+  const found = [...document.querySelectorAll('button')].find(
+    (candidate) =>
+      candidate.textContent?.trim() === name ||
+      candidate.getAttribute('aria-label') === name
+  );
+  if (!found) throw new Error(`No button named "${name}"`);
+  return found;
+};
+
+const shareSheet = () =>
+  document.querySelector<HTMLElement>('[data-sw-dialog-content]')!;
+
+const preview = () =>
+  shareSheet().querySelector<HTMLImageElement>('img[data-share-preview]')!;
+
+const previewShown = () =>
+  vi.waitFor(() => expect(preview().getAttribute('src')).toMatch(/^blob:/));
+
+const toastText = () =>
+  document.querySelector('[data-sw-toast-viewport]')?.textContent ?? '';
+
+const downloads = () => {
+  const saved: { name: string; href: string }[] = [];
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement
+  ) {
+    if (this.download)
+      saved.push({ name: this.download, href: this.getAttribute('href')! });
+  });
+  return saved;
+};
+
+beforeEach(() => {
+  localStorage.clear();
+  drawing.drawMonthImage.mockClear();
+  startOn(new Date(2026, 11, 9, 10, 0));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe('sharing the Month Image', () => {
+  it('opens the share sheet with a preview of the Shown Month', async () => {
+    await renderPage(EnglishPage);
+
+    button('Share').click();
+    await previewShown();
+
+    expect(shareSheet().getAttribute('data-state')).toBe('open');
+    expect(shareSheet().textContent).toContain('Share december 2026');
+    expect(shareSheet().textContent).toContain('PNG 1920 × 1080');
+    expect(preview().alt).toBe('Image of december 2026 with its notes');
+  });
+
+  it('draws the Month Image with the Notes written so far', async () => {
+    await renderPage(EnglishPage);
+    typeInto(dayField('Notes for Wednesday, december 9, 2026'), 'Dentist');
+
+    button('Share').click();
+    await previewShown();
+
+    const [input] = drawing.drawMonthImage.mock.calls.at(-1) as unknown as [
+      { month: unknown; notes: (key: string) => string }
+    ];
+    expect(input.month).toEqual({ year: 2026, month: 12 });
+    expect(input.notes('2026-12-09')).toBe('Dentist');
+  });
+
+  it('draws the Month Image in the theme and language on screen', async () => {
+    localStorage.setItem('calendar:theme', 'dark');
+    window.history.replaceState(null, '', '/es/');
+    await renderPage(SpanishPage);
+
+    button('Compartir').click();
+    await previewShown();
+    window.history.replaceState(null, '', '/');
+
+    expect(drawing.drawMonthImage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ theme: 'dark', locale: 'es' })
+    );
+    expect(shareSheet().textContent).toContain('Compartir diciembre 2026');
+  });
+
+  it('downloads calendar-YYYY-MM.png and says so', async () => {
+    const saved = downloads();
+    await renderPage(EnglishPage);
+    button('Share').click();
+    await previewShown();
+
+    button('Download').click();
+
+    expect(saved).toEqual([
+      { name: 'calendar-2026-12.png', href: preview().getAttribute('src') }
+    ]);
+    await vi.waitFor(() => expect(toastText()).toContain('Image downloaded'));
+  });
+});

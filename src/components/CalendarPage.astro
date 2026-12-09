@@ -2,11 +2,15 @@
 import DayCell from '@/components/DayCell.astro';
 import LanguageSwitch from '@/components/LanguageSwitch.astro';
 import Mark from '@/components/Mark.astro';
+import ShareSheet from '@/components/ShareSheet.astro';
+import { Button } from '@/components/starwind/button';
+import { Toaster } from '@/components/starwind/toast';
 import ThemeSwitch from '@/components/ThemeSwitch.astro';
 import type { Locale } from '@/i18n';
 import { dictionaryFor, languages } from '@/i18n';
 import { monthName, weekdayStamps } from '@/i18n/dates';
 import Layout from '@/layouts/Layout.astro';
+import Share from '@tabler/icons/outline/share-2.svg';
 import { monthGrid } from '@/lib/month-grid';
 
 interface Props {
@@ -33,6 +37,10 @@ const days = monthGrid(today, today).flat();
       <Mark />
       {t.home}
     </a>
+    <Button size="sm" data-share>
+      <Share stroke-width={1.5} aria-hidden="true" />
+      {t.share}
+    </Button>
   </header>
   <main class="mx-auto max-w-7xl px-4 pt-4 pb-10 sm:px-6">
     <div class="mb-6">
@@ -114,6 +122,8 @@ const days = monthGrid(today, today).flat();
   <footer class="text-stone mx-auto max-w-7xl px-4 pb-10 text-[13px] sm:px-6">
     {t.footer}
   </footer>
+  <ShareSheet locale={locale} month={today} />
+  <Toaster />
   <script>
     import '@/scripts/calendar-page';
   </script>

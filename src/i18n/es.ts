@@ -15,5 +15,13 @@ export const es: Dictionary = {
     `Notas del ${fullDate} de ${year}`,
   noteCount: (count: number) =>
     count === 0 ? 'Sin notas' : count === 1 ? '1 nota' : `${count} notas`,
-  saved: 'Guardado'
+  saved: 'Guardado',
+  share: 'Compartir',
+  shareMonth: (month: string, year: number) => `Compartir ${month} ${year}`,
+  monthImage: (month: string, year: number) =>
+    `Imagen de ${month} ${year} con sus notas`,
+  imageFormat: 'PNG 1920 × 1080',
+  download: 'Descargar',
+  close: 'Cerrar',
+  imageDownloaded: 'Imagen descargada'
 };

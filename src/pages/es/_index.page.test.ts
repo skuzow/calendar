@@ -18,10 +18,13 @@ const pageText = () =>
     )
   ].join('\n');
 
+const shownAfterAnAction: (keyof Dictionary)[] = ['imageDownloaded'];
+
 const visibleStrings = (dictionary: Dictionary) =>
-  Object.values(dictionary).filter(
-    (value): value is string => typeof value === 'string'
-  );
+  Object.entries(dictionary)
+    .filter(([key]) => !shownAfterAnAction.includes(key as keyof Dictionary))
+    .map(([, value]) => value)
+    .filter((value): value is string => typeof value === 'string');
 
 const languageLink = (name: string) =>
   document.querySelector<HTMLAnchorElement>(`a[aria-label="${name}"]`)!;
