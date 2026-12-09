@@ -1,0 +1,53 @@
+---
+import type { Dictionary } from '@/i18n/en';
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+const segment =
+  'text-stone hover:text-ink aria-pressed:bg-ink aria-pressed:text-on-ink focus-visible:shadow-ring-ink grid size-7 cursor-pointer place-items-center rounded-[4px] outline-none transition-[color,background-color,box-shadow] duration-150';
+const icon = {
+  width: 16,
+  height: 16,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': 1.5,
+  'stroke-linecap': 'round',
+  'stroke-linejoin': 'round',
+  'aria-hidden': 'true'
+} as const;
+---
+
+<div
+  role="group"
+  aria-label={t.theme}
+  data-theme-switch
+  class="bg-surface shadow-ring-hair flex gap-0.5 rounded-md p-0.5"
+>
+  <button
+    type="button"
+    data-theme="light"
+    aria-label={t.lightTheme}
+    aria-pressed="false"
+    class={segment}
+  >
+    <svg {...icon}>
+      <path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path>
+      <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"></path>
+    </svg>
+  </button>
+  <button
+    type="button"
+    data-theme="dark"
+    aria-label={t.darkTheme}
+    aria-pressed="false"
+    class={segment}
+  >
+    <svg {...icon}>
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008"></path>
+    </svg>
+  </button>
+</div>

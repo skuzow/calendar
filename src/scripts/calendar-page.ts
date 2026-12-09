@@ -1,6 +1,8 @@
 import type { Locale } from '@/i18n';
 import { createNoteStore } from '@/lib/note-store';
 import { mountMonthView } from './month-view';
+import { setUpThemeSwitch } from './theme-switch';
+import './language-switch';
 
 const browserStorage = () => {
   try {
@@ -25,3 +27,4 @@ const view = mountMonthView({
 
 view.show(today);
 window.addEventListener('pagehide', store.flush);
+setUpThemeSwitch();

@@ -5,7 +5,12 @@ export const en = {
   home: 'Calendar',
   monthGrid: 'Month',
   footer: 'Notes stay only in this browser.',
-  dayNotes: (fullDate: string) => `Notes for ${fullDate}`,
+  language: 'Language',
+  theme: 'Theme',
+  lightTheme: 'Light theme',
+  darkTheme: 'Dark theme',
+  dayNotes: (fullDate: string, year: number) =>
+    `Notes for ${fullDate}, ${year}`,
   noteCount: (count: number) =>
     count === 0 ? 'No notes' : count === 1 ? '1 note' : `${count} notes`,
   saved: 'Saved'

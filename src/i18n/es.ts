@@ -1,0 +1,19 @@
+import type { Dictionary } from './en';
+
+export const es: Dictionary = {
+  title: 'Calendar',
+  description:
+    'Un calendario mensual que escribes en el sitio y compartes como imagen. Tus notas se quedan en tu navegador.',
+  home: 'Calendar',
+  monthGrid: 'Mes',
+  footer: 'Las notas solo se guardan en este navegador.',
+  language: 'Idioma',
+  theme: 'Tema',
+  lightTheme: 'Tema claro',
+  darkTheme: 'Tema oscuro',
+  dayNotes: (fullDate: string, year: number) =>
+    `Notas del ${fullDate} de ${year}`,
+  noteCount: (count: number) =>
+    count === 0 ? 'Sin notas' : count === 1 ? '1 nota' : `${count} notas`,
+  saved: 'Guardado'
+};

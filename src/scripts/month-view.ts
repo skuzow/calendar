@@ -1,5 +1,5 @@
 import { dictionaryFor, type Locale } from '@/i18n';
-import { fullDate, monthName } from '@/lib/locale-format';
+import { fullDate, monthName } from '@/i18n/dates';
 import {
   monthGrid,
   type CalendarDate,
@@ -52,7 +52,10 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
       field.remove();
       return cell;
     }
-    field.setAttribute('aria-label', t.dayNotes(fullDate(day.date, locale)));
+    field.setAttribute(
+      'aria-label',
+      t.dayNotes(fullDate(locale, day.key), day.date.year)
+    );
     field.dataset.key = day.key;
     field.value = store.note(day.key);
     if (day.today) field.setAttribute('aria-current', 'date');
@@ -67,7 +70,7 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
     shown = month;
     for (const cell of grid.querySelectorAll('[data-day]')) cell.remove();
     grid.append(...monthGrid(month, today).flat().map(dayCell));
-    name.textContent = monthName(month, locale);
+    name.textContent = monthName(locale, month.month);
     year.textContent = String(month.year);
     renderCount();
   };

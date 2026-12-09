@@ -1,7 +1,7 @@
 ---
 import type { Locale } from '@/i18n';
 import { dictionaryFor } from '@/i18n';
-import { fullDate } from '@/lib/locale-format';
+import { fullDate } from '@/i18n/dates';
 import type { Day } from '@/lib/month-grid';
 
 interface Props {
@@ -29,7 +29,9 @@ const numeral = day ? String(day.number).padStart(2, '0') : '';
   </span>
   {(!day || day.inMonth) && <textarea
     data-note
-    aria-label={day ? t.dayNotes(fullDate(day.date, locale)) : undefined}
+    aria-label={
+      day ? t.dayNotes(fullDate(locale, day.key), day.date.year) : undefined
+    }
     aria-current={day?.today ? 'date' : undefined}
     data-key={day?.key}
     spellcheck="false"
