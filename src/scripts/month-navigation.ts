@@ -1,24 +1,18 @@
 import { createButton } from '@starwind-ui/runtime/button';
 import { createSelect } from '@starwind-ui/runtime/select';
-import type { CalendarDate, YearMonth } from '@/lib/month-grid';
 import {
-  addMonths,
   monthParam,
-  sameMonth,
-  yearChoices
-} from '@/lib/shown-month';
+  type CalendarDate,
+  type YearMonth
+} from '@/lib/month-grid';
+import { addMonths, sameMonth, yearChoices } from '@/lib/shown-month';
+import { required } from './dom';
 
 interface MonthNavigationOptions {
   today: CalendarDate;
   shownAtStart: YearMonth;
   show: (month: YearMonth, dayToSelect?: number) => void;
 }
-
-const required = <T extends Element>(selector: string) => {
-  const element = document.querySelector<T>(selector);
-  if (!element) throw new Error(`Calendar page is missing ${selector}`);
-  return element;
-};
 
 const writeAddress = (month: YearMonth) => {
   const address = new URL(window.location.href);

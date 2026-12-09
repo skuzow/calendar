@@ -14,7 +14,7 @@ import { dictionaryFor, languages } from '@/i18n';
 import { fullDate, monthName, weekdayStamps } from '@/i18n/dates';
 import Layout from '@/layouts/Layout.astro';
 import Share from '@tabler/icons/outline/share-2.svg';
-import { dayKey, monthGrid } from '@/lib/month-grid';
+import { dayKey, localDate, monthGrid } from '@/lib/month-grid';
 
 interface Props {
   locale: Locale;
@@ -22,12 +22,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = dictionaryFor(locale);
-const now = new Date();
-const today = {
-  year: now.getFullYear(),
-  month: now.getMonth() + 1,
-  day: now.getDate()
-};
+const today = localDate(new Date());
 const days = monthGrid(today, today).flat();
 const todayKey = dayKey(today);
 ---
@@ -128,7 +123,7 @@ const todayKey = dayKey(today);
         data-day-field-label
         class="text-stone font-mono text-[11px]/[1.5] tracking-[0.071em] uppercase"
       >
-        {fullDate(locale, todayKey)}
+        {fullDate(locale, today)}
       </label>
       <Textarea
         id="day-field"

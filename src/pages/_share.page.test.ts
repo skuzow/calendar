@@ -69,7 +69,7 @@ describe('sharing the Month Image', () => {
 
   it('draws the Month Image with the Notes written so far', async () => {
     await renderPage(EnglishPage);
-    typeInto(dayField('Notes for Wednesday, december 9, 2026'), 'Dentist');
+    typeInto(dayField('Note for Wednesday, december 9, 2026'), 'Dentist');
 
     button('Share').click();
     await previewShown();

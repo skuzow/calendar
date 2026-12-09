@@ -157,15 +157,12 @@ describe('language', () => {
     startOn(new Date(2026, 11, 9, 10, 0));
     await renderPage(EnglishPage);
 
-    typeInto(
-      dayField('Notes for Wednesday, december 9, 2026'),
-      'Dentist 10:00'
-    );
+    typeInto(dayField('Note for Wednesday, december 9, 2026'), 'Dentist 10:00');
     vi.advanceTimersByTime(350);
     await renderPage(SpanishPage);
     vi.useRealTimers();
 
-    expect(dayField('Notas del miércoles, 9 de diciembre de 2026').value).toBe(
+    expect(dayField('Nota del miércoles, 9 de diciembre de 2026').value).toBe(
       'Dentist 10:00'
     );
     expect(metaLine()).toBe('1 nota');

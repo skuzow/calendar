@@ -1,6 +1,11 @@
 import { dictionaryFor, type Locale } from '@/i18n';
 import { monthName, weekdayStamps } from '@/i18n/dates';
-import { monthGrid, type YearMonth } from './month-grid';
+import {
+  monthGrid,
+  twoDigits,
+  type DayKey,
+  type YearMonth
+} from './month-grid';
 
 export interface ImageFont {
   css: string;
@@ -25,7 +30,7 @@ export type ImageToken = (typeof imageTokens)[number];
 
 export interface MonthImageInput {
   month: YearMonth;
-  notes: (dayKey: string) => string;
+  notes: (key: DayKey) => string;
   locale: Locale;
   color: (token: ImageToken) => string;
   measure: Measure;
@@ -143,8 +148,6 @@ const wrapNote = (
   kept[maxLines - 1] = last.trimEnd() + ELLIPSIS;
   return kept;
 };
-
-const twoDigits = (value: number) => String(value).padStart(2, '0');
 
 const halfPixel = (value: number) => Math.round(value) + 0.5;
 

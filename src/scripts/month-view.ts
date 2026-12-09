@@ -2,12 +2,14 @@ import { dictionaryFor, type Locale } from '@/i18n';
 import { fullDate, monthName } from '@/i18n/dates';
 import {
   monthGrid,
+  twoDigits,
   type CalendarDate,
   type Day,
   type YearMonth
 } from '@/lib/month-grid';
 import type { NoteStore } from '@/lib/note-store';
 import { mountDayEditor } from './day-editor';
+import { cloneTemplate, required } from './dom';
 
 export const SAVED_FLASH_MS = 1600;
 
@@ -17,38 +19,24 @@ interface MonthViewOptions {
   today: CalendarDate;
 }
 
-const required = <T extends Element>(selector: string, root: ParentNode) => {
-  const element = root.querySelector<T>(selector);
-  if (!element) throw new Error(`Calendar page is missing ${selector}`);
-  return element;
-};
-
 export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
   const t = dictionaryFor(locale);
-  const grid = required<HTMLElement>('[data-month-grid]', document);
-  const template = required<HTMLTemplateElement>(
-    'template[data-day-cell]',
-    document
-  );
-  const name = required<HTMLElement>('[data-month-name]', document);
-  const year = required<HTMLElement>('[data-year]', document);
-  const count = required<HTMLElement>('[data-note-count]', document);
-  const saved = required<HTMLElement>('[data-saved]', document);
+  const grid = required<HTMLElement>('[data-month-grid]');
+  const template = required<HTMLTemplateElement>('template[data-day-cell]');
+  const name = required<HTMLElement>('[data-month-name]');
+  const year = required<HTMLElement>('[data-year]');
+  const count = required<HTMLElement>('[data-note-count]');
+  const saved = required<HTMLElement>('[data-saved]');
   const editor = mountDayEditor({ locale, store, today, grid });
   let shown: YearMonth = today;
   let savedFlash: ReturnType<typeof setTimeout> | undefined;
 
   const dayCell = (day: Day) => {
-    const cell = template.content.firstElementChild!.cloneNode(
-      true
-    ) as HTMLElement;
+    const cell = cloneTemplate(template);
     cell.toggleAttribute('data-weekend', day.weekend);
     cell.toggleAttribute('data-outside', !day.inMonth);
     cell.toggleAttribute('data-today', day.today);
-    required('[data-numeral]', cell).textContent = String(day.number).padStart(
-      2,
-      '0'
-    );
+    required('[data-numeral]', cell).textContent = twoDigits(day.number);
     const field = required<HTMLTextAreaElement>('[data-note]', cell);
     const pick = required<HTMLButtonElement>('[data-pick]', cell);
     if (!day.inMonth) {
@@ -59,7 +47,7 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
     pick.dataset.key = day.key;
     field.setAttribute(
       'aria-label',
-      t.dayNotes(fullDate(locale, day.key), day.date.year)
+      t.dayNote(fullDate(locale, day.date), day.date.year)
     );
     field.dataset.key = day.key;
     field.value = store.note(day.key);

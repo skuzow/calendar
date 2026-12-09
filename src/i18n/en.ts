@@ -11,8 +11,7 @@ export const en = {
   theme: 'Theme',
   lightTheme: 'Light theme',
   darkTheme: 'Dark theme',
-  dayNotes: (fullDate: string, year: number) =>
-    `Notes for ${fullDate}, ${year}`,
+  dayNote: (fullDate: string, year: number) => `Note for ${fullDate}, ${year}`,
   noteCount: (count: number) =>
     count === 0 ? 'No notes' : count === 1 ? '1 note' : `${count} notes`,
   saved: 'Saved',

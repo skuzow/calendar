@@ -211,7 +211,7 @@ describe('moving between months from the keyboard', () => {
 
   it('leaves the month alone while typing in a Day', async () => {
     await openOn('/');
-    const field = dayField('Notes for Wednesday, december 9, 2026');
+    const field = dayField('Note for Wednesday, december 9, 2026');
     field.focus();
 
     for (const key of ['ArrowLeft', 'ArrowRight', 't', 'T'])

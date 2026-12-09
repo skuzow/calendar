@@ -30,11 +30,17 @@ describe('dates in each language', () => {
   });
 
   it('writes a Day as a full date the local way', () => {
-    expect(fullDate('en', '2026-12-09')).toBe('Wednesday, december 9');
-    expect(fullDate('es', '2026-12-09')).toBe('miércoles, 9 de diciembre');
+    expect(fullDate('en', { year: 2026, month: 12, day: 9 })).toBe(
+      'Wednesday, december 9'
+    );
+    expect(fullDate('es', { year: 2026, month: 12, day: 9 })).toBe(
+      'miércoles, 9 de diciembre'
+    );
   });
 
   it('keeps the date whatever the time zone', () => {
-    expect(fullDate('en', '2027-01-01')).toBe('Friday, january 1');
+    expect(fullDate('en', { year: 2027, month: 1, day: 1 })).toBe(
+      'Friday, january 1'
+    );
   });
 });

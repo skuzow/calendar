@@ -12,9 +12,6 @@ export const parseMonthParam = (
   return { year: Number(match[1]), month: Number(match[2]) };
 };
 
-export const monthParam = ({ year, month }: YearMonth) =>
-  `${year}-${String(month).padStart(2, '0')}`;
-
 export const addMonths = ({ year, month }: YearMonth, count: number) => {
   const index = year * 12 + month - 1 + count;
   return { year: Math.floor(index / 12), month: (index % 12) + 1 };

@@ -27,3 +27,15 @@ export const button = tv({
     size: 'sm'
   }
 });
+
+export type ButtonVariant = keyof typeof button.variants.variant;
+
+const buttonVariants = Object.keys(button.variants.variant) as ButtonVariant[];
+
+const variantClasses = (variant: ButtonVariant) =>
+  button.variants.variant[variant].split(' ');
+
+export const showButtonAs = (element: HTMLElement, variant: ButtonVariant) => {
+  element.classList.remove(...buttonVariants.flatMap(variantClasses));
+  element.classList.add(...variantClasses(variant));
+};

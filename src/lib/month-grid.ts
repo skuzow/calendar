@@ -7,8 +7,10 @@ export interface CalendarDate extends YearMonth {
   day: number;
 }
 
+export type DayKey = `${number}-${number}-${number}`;
+
 export interface Day {
-  key: string;
+  key: DayKey;
   date: CalendarDate;
   number: number;
   inMonth: boolean;
@@ -21,14 +23,24 @@ const DAYS_IN_WEEK = 7;
 const pad = (value: number, width: number) =>
   String(value).padStart(width, '0');
 
-export const dayKey = ({ year, month, day }: CalendarDate) =>
-  `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}`;
+export const twoDigits = (value: number) => pad(value, 2);
 
-export const monthKeyPrefix = ({ year, month }: YearMonth) =>
-  `${pad(year, 4)}-${pad(month, 2)}-`;
+export const monthParam = ({ year, month }: YearMonth) =>
+  `${pad(year, 4)}-${twoDigits(month)}`;
 
-const utcDate = ({ year, month, day }: CalendarDate) =>
+export const dayKey = (date: CalendarDate): DayKey =>
+  `${monthParam(date)}-${twoDigits(date.day)}` as DayKey;
+
+export const monthKeyPrefix = (month: YearMonth) => `${monthParam(month)}-`;
+
+export const utcDate = ({ year, month, day }: CalendarDate) =>
   new Date(Date.UTC(year, month - 1, day));
+
+export const localDate = (now: Date): CalendarDate => ({
+  year: now.getFullYear(),
+  month: now.getMonth() + 1,
+  day: now.getDate()
+});
 
 const calendarDateOf = (date: Date): CalendarDate => ({
   year: date.getUTCFullYear(),
@@ -39,11 +51,11 @@ const calendarDateOf = (date: Date): CalendarDate => ({
 const daysInMonth = ({ year, month }: YearMonth) =>
   utcDate({ year, month: month + 1, day: 0 }).getUTCDate();
 
-const mondayFirstColumn = (date: Date) => (date.getUTCDay() + 6) % 7;
+export const mondayFirstColumn = (date: CalendarDate) =>
+  (utcDate(date).getUTCDay() + 6) % 7;
 
 export const monthGrid = (shown: YearMonth, today: CalendarDate): Day[][] => {
-  const first = utcDate({ ...shown, day: 1 });
-  const leading = mondayFirstColumn(first);
+  const leading = mondayFirstColumn({ ...shown, day: 1 });
   const weekCount = Math.ceil((leading + daysInMonth(shown)) / DAYS_IN_WEEK);
   const todayKey = dayKey(today);
 

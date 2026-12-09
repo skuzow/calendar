@@ -14,7 +14,7 @@ import {
 import { renderPage } from '@/testing/page';
 import IndexPage from './index.astro';
 
-const december9 = 'Notes for Wednesday, december 9, 2026';
+const december9 = 'Note for Wednesday, december 9, 2026';
 
 beforeEach(() => {
   localStorage.clear();
@@ -31,9 +31,9 @@ describe('writing Notes on Days', () => {
 
     const labels = dayFieldLabels();
     expect(labels).toHaveLength(31);
-    expect(labels[0]).toBe('Notes for Tuesday, december 1, 2026');
+    expect(labels[0]).toBe('Note for Tuesday, december 1, 2026');
     expect(labels).toContain(december9);
-    expect(labels.at(-1)).toBe('Notes for Thursday, december 31, 2026');
+    expect(labels.at(-1)).toBe('Note for Thursday, december 31, 2026');
   });
 
   it('saves a Note to calendar:v1 after the debounce and shows it again after a reload', async () => {
@@ -58,7 +58,7 @@ describe('writing Notes on Days', () => {
     );
     await renderPage(IndexPage);
 
-    expect(dayField('Notes for Thursday, december 3, 2026').value).toBe('Yoga');
+    expect(dayField('Note for Thursday, december 3, 2026').value).toBe('Yoga');
     typeInto(dayField(december9), 'Dentist');
     vi.advanceTimersByTime(350);
 
@@ -77,7 +77,7 @@ describe('writing Notes on Days', () => {
     await renderPage(IndexPage);
 
     typeInto(dayField(december9), '');
-    typeInto(dayField('Notes for Thursday, december 3, 2026'), '  \n ');
+    typeInto(dayField('Note for Thursday, december 3, 2026'), '  \n ');
     vi.advanceTimersByTime(350);
 
     expect(storedNotes()).toEqual({});

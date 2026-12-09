@@ -2,7 +2,7 @@
 import type { Locale } from '@/i18n';
 import { dictionaryFor } from '@/i18n';
 import { fullDate } from '@/i18n/dates';
-import type { Day } from '@/lib/month-grid';
+import { twoDigits, type Day } from '@/lib/month-grid';
 
 interface Props {
   locale: Locale;
@@ -11,7 +11,7 @@ interface Props {
 
 const { locale, day } = Astro.props;
 const t = dictionaryFor(locale);
-const numeral = day ? String(day.number).padStart(2, '0') : '';
+const numeral = day ? twoDigits(day.number) : '';
 const editable = !day || day.inMonth;
 ---
 
@@ -36,7 +36,7 @@ const editable = !day || day.inMonth;
   {editable && <textarea
     data-note
     aria-label={
-      day ? t.dayNotes(fullDate(locale, day.key), day.date.year) : undefined
+      day ? t.dayNote(fullDate(locale, day.date), day.date.year) : undefined
     }
     aria-current={day?.today ? 'date' : undefined}
     data-key={day?.key}
@@ -50,7 +50,7 @@ const editable = !day || day.inMonth;
       data-key={day?.key}
       aria-label={
         day
-          ? t.dayChoice(fullDate(locale, day.key), day.date.year, false)
+          ? t.dayChoice(fullDate(locale, day.date), day.date.year, false)
           : undefined
       }
       aria-pressed="false"

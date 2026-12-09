@@ -11,8 +11,8 @@ import {
 import { renderPage } from '@/testing/page';
 import IndexPage from './index.astro';
 
-const december3 = 'Notes for Thursday, december 3, 2026';
-const december9 = 'Notes for Wednesday, december 9, 2026';
+const december3 = 'Note for Thursday, december 3, 2026';
+const december9 = 'Note for Wednesday, december 9, 2026';
 
 beforeEach(() => {
   localStorage.clear();

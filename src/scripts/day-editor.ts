@@ -1,12 +1,16 @@
 import { dictionaryFor, type Locale } from '@/i18n';
 import { fullDate, weekdayStamps } from '@/i18n/dates';
 import {
+  mondayFirstColumn,
   monthGrid,
+  twoDigits,
   type CalendarDate,
   type Day,
   type YearMonth
 } from '@/lib/month-grid';
 import type { NoteStore } from '@/lib/note-store';
+import { sameMonth } from '@/lib/shown-month';
+import { cloneTemplate, required } from './dom';
 
 interface DayEditorOptions {
   locale: Locale;
@@ -14,18 +18,6 @@ interface DayEditorOptions {
   today: CalendarDate;
   grid: HTMLElement;
 }
-
-const required = <T extends Element>(selector: string, root: ParentNode) => {
-  const element = root.querySelector<T>(selector);
-  if (!element) throw new Error(`Calendar page is missing ${selector}`);
-  return element;
-};
-
-const sameMonth = (a: YearMonth, b: YearMonth) =>
-  a.year === b.year && a.month === b.month;
-
-const mondayFirstIndex = ({ year, month, day }: CalendarDate) =>
-  (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;
 
 export const mountDayEditor = ({
   locale,
@@ -35,14 +27,11 @@ export const mountDayEditor = ({
 }: DayEditorOptions) => {
   const t = dictionaryFor(locale);
   const stamps = weekdayStamps(locale);
-  const field = required<HTMLTextAreaElement>('[data-day-field]', document);
-  const label = required<HTMLElement>('[data-day-field-label]', document);
-  const list = required<HTMLElement>('[data-month-notes-list]', document);
-  const empty = required<HTMLElement>('[data-no-month-notes]', document);
-  const row = required<HTMLTemplateElement>(
-    'template[data-month-note]',
-    document
-  );
+  const field = required<HTMLTextAreaElement>('[data-day-field]');
+  const label = required<HTMLElement>('[data-day-field-label]');
+  const list = required<HTMLElement>('[data-month-notes-list]');
+  const empty = required<HTMLElement>('[data-no-month-notes]');
+  const row = required<HTMLTemplateElement>('template[data-month-note]');
   let monthDays: Day[] = [];
   let selected: Day | undefined;
 
@@ -65,15 +54,15 @@ export const mountDayEditor = ({
       button.setAttribute('aria-pressed', String(day === selected));
       button.setAttribute(
         'aria-label',
-        t.dayChoice(fullDate(locale, day.key), day.date.year, noted)
+        t.dayChoice(fullDate(locale, day.date), day.date.year, noted)
       );
     }
   };
 
   const noteRow = (day: Day) => {
-    const item = row.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    const item = cloneTemplate(row);
     required('[data-month-note-stamp]', item).textContent =
-      `${String(day.number).padStart(2, '0')} ${stamps[mondayFirstIndex(day.date)]}`;
+      `${twoDigits(day.number)} ${stamps[mondayFirstColumn(day.date)]}`;
     required('[data-month-note-text]', item).textContent = store.note(day.key);
     required<HTMLButtonElement>('button', item).dataset.key = day.key;
     return item;
@@ -88,7 +77,7 @@ export const mountDayEditor = ({
 
   const renderField = () => {
     if (!selected) return;
-    label.textContent = fullDate(locale, selected.key);
+    label.textContent = fullDate(locale, selected.date);
     field.dataset.key = selected.key;
     field.value = store.note(selected.key);
   };
@@ -119,8 +108,8 @@ export const mountDayEditor = ({
   field.addEventListener('input', () => {
     if (!selected) return;
     store.write(selected.key, field.value);
-    const twin = gridField(selected.key);
-    if (twin) twin.value = field.value;
+    const desktopField = gridField(selected.key);
+    if (desktopField) desktopField.value = field.value;
     noteChanged();
   });
 

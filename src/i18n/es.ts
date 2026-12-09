@@ -13,8 +13,8 @@ export const es: Dictionary = {
   theme: 'Tema',
   lightTheme: 'Tema claro',
   darkTheme: 'Tema oscuro',
-  dayNotes: (fullDate: string, year: number) =>
-    `Notas del ${fullDate} de ${year}`,
+  dayNote: (fullDate: string, year: number) =>
+    `Nota del ${fullDate} de ${year}`,
   noteCount: (count: number) =>
     count === 0 ? 'Sin notas' : count === 1 ? '1 nota' : `${count} notas`,
   saved: 'Guardado',

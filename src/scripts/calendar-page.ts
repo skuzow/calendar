@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n';
+import { localDate } from '@/lib/month-grid';
 import { createNoteStore, NOTES_KEY } from '@/lib/note-store';
 import { parseMonthParam } from '@/lib/shown-month';
 import { mountMonthNavigation } from './month-navigation';
@@ -15,12 +16,7 @@ const browserStorage = () => {
   }
 };
 
-const now = new Date();
-const today = {
-  year: now.getFullYear(),
-  month: now.getMonth() + 1,
-  day: now.getDate()
-};
+const today = localDate(new Date());
 const store = createNoteStore(browserStorage());
 const locale = document.documentElement.lang as Locale;
 const view = mountMonthView({ locale, store, today });
