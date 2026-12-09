@@ -1,5 +1,7 @@
 import type { Locale } from '@/i18n';
 import { createNoteStore } from '@/lib/note-store';
+import { parseMonthParam } from '@/lib/shown-month';
+import { mountMonthNavigation } from './month-navigation';
 import { mountMonthView } from './month-view';
 import { setUpThemeSwitch } from './theme-switch';
 import './language-switch';
@@ -25,6 +27,12 @@ const view = mountMonthView({
   today
 });
 
-view.show(today);
+mountMonthNavigation({
+  today,
+  shownAtStart:
+    parseMonthParam(new URLSearchParams(window.location.search).get('month')) ??
+    today,
+  show: view.show
+});
 window.addEventListener('pagehide', store.flush);
 setUpThemeSwitch();

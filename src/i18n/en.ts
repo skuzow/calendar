@@ -13,7 +13,12 @@ export const en = {
     `Notes for ${fullDate}, ${year}`,
   noteCount: (count: number) =>
     count === 0 ? 'No notes' : count === 1 ? '1 note' : `${count} notes`,
-  saved: 'Saved'
+  saved: 'Saved',
+  today: 'Today',
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  month: 'Month',
+  year: 'Year'
 };
 
 export type Dictionary = typeof en;

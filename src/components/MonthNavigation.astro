@@ -1,0 +1,73 @@
+---
+import ChevronLeft from '@tabler/icons/outline/chevron-left.svg';
+import ChevronRight from '@tabler/icons/outline/chevron-right.svg';
+import { Button } from '@/components/starwind/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/starwind/select';
+import type { Locale } from '@/i18n';
+import { dictionaryFor } from '@/i18n';
+import { monthName } from '@/i18n/dates';
+import type { YearMonth } from '@/lib/month-grid';
+import { yearChoices } from '@/lib/shown-month';
+
+interface Props {
+  locale: Locale;
+  shown: YearMonth;
+}
+
+const { locale, shown } = Astro.props;
+const t = dictionaryFor(locale);
+const months = Array.from({ length: 12 }, (_, index) => index + 1);
+const years = yearChoices(shown.year, shown.year);
+---
+
+<div data-month-navigation class="flex flex-wrap items-center gap-2">
+  <Button variant="outline" size="sm" data-today disabled>
+    {t.today}
+  </Button>
+  <div class="flex gap-0.5">
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      aria-label={t.previousMonth}
+      data-step="-1"
+    >
+      <ChevronLeft stroke-width="1.5" aria-hidden="true" />
+    </Button>
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      aria-label={t.nextMonth}
+      data-step="1"
+    >
+      <ChevronRight stroke-width="1.5" aria-hidden="true" />
+    </Button>
+  </div>
+  <Select data-month-select defaultValue={String(shown.month)}>
+    <SelectTrigger aria-label={t.month} class="w-34">
+      <SelectValue>{monthName(locale, shown.month)}</SelectValue>
+    </SelectTrigger>
+    <SelectContent aria-label={t.month}>
+      {months.map((month) => (
+        <SelectItem value={String(month)}>
+          {monthName(locale, month)}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
+  <Select data-year-select defaultValue={String(shown.year)}>
+    <SelectTrigger aria-label={t.year} class="w-23">
+      <SelectValue>{shown.year}</SelectValue>
+    </SelectTrigger>
+    <SelectContent aria-label={t.year}>
+      {years.map((year) => (
+        <SelectItem value={String(year)}>{year}</SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
+</div>

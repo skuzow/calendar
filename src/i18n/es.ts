@@ -15,5 +15,10 @@ export const es: Dictionary = {
     `Notas del ${fullDate} de ${year}`,
   noteCount: (count: number) =>
     count === 0 ? 'Sin notas' : count === 1 ? '1 nota' : `${count} notas`,
-  saved: 'Guardado'
+  saved: 'Guardado',
+  today: 'Hoy',
+  previousMonth: 'Mes anterior',
+  nextMonth: 'Mes siguiente',
+  month: 'Mes',
+  year: 'Año'
 };
