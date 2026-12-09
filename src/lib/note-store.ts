@@ -11,6 +11,7 @@ export interface NoteStore {
   write: (key: string, text: string) => void;
   flush: () => void;
   onSave: (listener: () => void) => void;
+  reload: (keep?: string) => void;
 }
 
 const isBlank = (text: string) => text.trim() === '';
@@ -37,7 +38,7 @@ export const createNoteStore = (
   storage: Storage | undefined,
   delay = SAVE_DELAY_MS
 ): NoteStore => {
-  const notes = readNotes(storage);
+  let notes = readNotes(storage);
   const listeners: (() => void)[] = [];
   let pending: ReturnType<typeof setTimeout> | undefined;
 
@@ -70,6 +71,13 @@ export const createNoteStore = (
     },
     onSave: (listener) => {
       listeners.push(listener);
+    },
+    reload: (keep) => {
+      const typed = keep === undefined ? undefined : notes[keep];
+      notes = readNotes(storage);
+      if (keep === undefined) return;
+      if (typed === undefined) delete notes[keep];
+      else notes[keep] = typed;
     }
   };
 };
