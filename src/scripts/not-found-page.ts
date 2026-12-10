@@ -4,8 +4,10 @@ import { rememberLanguage, rememberedLanguage } from './language-cookie';
 const asLocale = (candidate: string | undefined): Locale | undefined =>
   locales.find((locale) => locale === candidate?.toLowerCase());
 
-const languageOfAddress = () =>
-  /^\/es(?:\/|$)/i.test(window.location.pathname) ? 'es' : undefined;
+const languageOfAddress = () => {
+  const prefix = window.location.pathname.split('/')[1]?.toLowerCase();
+  return prefix === defaultLocale ? undefined : prefix;
+};
 
 const browserLanguage = () => navigator.languages[0]?.split('-')[0];
 

@@ -16,7 +16,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ## Comments
 
-Read ADR-0005 in `docs/adr/` before writing code. Comments are banned: move what a comment would say into a name, a test, an ADR or the glossary. Only comments that start with `why:`, ESLint and `@ts-` directives with a ` -- reason`, and bare `prettier-ignore` and `/// <reference>` comments pass `pnpm lint`. Add no reason to `prettier-ignore`: Prettier stops recognizing it. Astro `<style>` blocks fail it too.
+Read ADR-0005 in `docs/adr/` before writing code. Comments are banned: move what a comment would say into a name, a test, an ADR or the glossary. Only comments that start with `why:`, ESLint and `@ts-` directives with a ` -- reason`, and `prettier-ignore` and `/// <reference>` comments, which need no reason, pass `pnpm lint`. Add no reason to `prettier-ignore`: Prettier stops recognizing it. Astro `<style>` blocks fail it too.
 
 ## Privacy
 

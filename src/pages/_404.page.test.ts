@@ -141,6 +141,15 @@ describe('unknown address with scripts on', () => {
     expect(shownLanguages()).toEqual(['es']);
   });
 
+  it('falls back to a Spanish browser on an address in /en/', async () => {
+    visit('/en/nope');
+    browserPrefers('es-MX', 'en');
+
+    await renderPage(NotFoundPage, notFoundPageScript);
+
+    expect(shownLanguages()).toEqual(['es']);
+  });
+
   it('falls back to a browser whose first language is Spanish', async () => {
     visit('/nope');
     browserPrefers('es-MX', 'en');
