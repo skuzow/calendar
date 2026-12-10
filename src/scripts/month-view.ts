@@ -9,7 +9,7 @@ import {
 } from '@/lib/month-grid';
 import type { NoteStore } from '@/lib/note-store';
 import { mountDayEditor } from './day-editor';
-import { cloneTemplate, required } from './dom';
+import { cloneTemplate, required, showNote } from './dom';
 
 export const SAVED_FLASH_MS = 1600;
 
@@ -69,29 +69,18 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
     editor.show(month, dayToSelect);
   };
 
-  const focusedKey = () => {
-    const focused = document.activeElement;
-    return focused instanceof HTMLTextAreaElement && grid.contains(focused)
-      ? focused.dataset.key
-      : editor.typingKey();
-  };
-
-  const syncFromStorage = () => {
-    const typing = focusedKey();
-    const noteBeforeReload =
-      typing === undefined ? undefined : store.note(typing);
-    store.reload();
-    const unchangedFocusedKey =
-      typing !== undefined && store.note(typing) === noteBeforeReload
-        ? typing
-        : undefined;
+  const showStoredNotes = () => {
     for (const field of grid.querySelectorAll<HTMLTextAreaElement>(
       'textarea[data-key]'
     ))
-      if (field.dataset.key !== unchangedFocusedKey)
-        field.value = store.note(field.dataset.key!);
+      showNote(field, store.note(field.dataset.key!));
     renderCount();
-    editor.synced(unchangedFocusedKey);
+    editor.synced();
+  };
+
+  const syncFromStorage = () => {
+    store.reload();
+    showStoredNotes();
   };
 
   const flashSaved = () => {
@@ -135,7 +124,7 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
   });
 
   store.onSave((saved) => {
-    renderCount();
+    showStoredNotes();
     if (saved) flashSaved();
   });
 

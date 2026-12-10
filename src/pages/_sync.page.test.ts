@@ -140,6 +140,23 @@ describe('keeping open tabs in sync', () => {
     expect(document.activeElement).toBe(dayField(december9));
   });
 
+  it('shows a Note another tab wrote that a save merged in before the storage event', async () => {
+    localStorage.setItem(
+      NOTES_KEY,
+      JSON.stringify({ '2026-12-09': 'Dentist' })
+    );
+    await renderPage(IndexPage);
+
+    typeInto(dayField(december3), 'Yoga');
+    dayField(december9).focus();
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-09': 'Gym' }));
+    vi.advanceTimersByTime(350);
+    writeFromAnotherTab({ '2026-12-03': 'Yoga', '2026-12-09': 'Gym' });
+
+    expect(dayField(december9).value).toBe('Gym');
+    expect(document.activeElement).toBe(dayField(december9));
+  });
+
   it('does not bring back a Note another tab deleted while its Day had focus', async () => {
     localStorage.setItem(
       NOTES_KEY,

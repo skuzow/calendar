@@ -184,6 +184,22 @@ describe('the phone layout', () => {
     ).toBe('Gym');
   });
 
+  it('shows a Note another tab wrote that a save merged in before the storage event', async () => {
+    withNotes({ '2026-12-09': 'Dentist' });
+    await renderPage(IndexPage);
+
+    dayButton(december3).click();
+    typeInto(dayEditor(), 'Yoga');
+    dayButton(`${december9}, with a note`).click();
+    dayEditor().focus();
+    withNotes({ '2026-12-09': 'Gym' });
+    vi.advanceTimersByTime(350);
+    writeFromAnotherTab({ '2026-12-03': 'Yoga', '2026-12-09': 'Gym' });
+
+    expect(dayEditor().value).toBe('Gym');
+    expect(document.activeElement).toBe(dayEditor());
+  });
+
   it('does not bring back a Note another tab deleted while the Field had focus', async () => {
     withNotes({ '2026-12-09': 'Dentist' });
     await renderPage(IndexPage);

@@ -10,7 +10,7 @@ import {
 } from '@/lib/month-grid';
 import type { NoteStore } from '@/lib/note-store';
 import { sameMonth } from '@/lib/shown-month';
-import { cloneTemplate, required } from './dom';
+import { cloneTemplate, required, showNote } from './dom';
 
 interface DayEditorOptions {
   locale: Locale;
@@ -137,10 +137,8 @@ export const mountDayEditor = ({
       if (selected?.key === key) field.value = text;
       noteChanged();
     },
-    typingKey: () =>
-      document.activeElement === field ? selected?.key : undefined,
-    synced: (unchangedFocusedKey: string | undefined) => {
-      if (selected?.key !== unchangedFocusedKey) renderField();
+    synced: () => {
+      if (selected) showNote(field, store.note(selected.key));
       noteChanged();
     }
   };
