@@ -65,6 +65,7 @@ export const createNoteStore = (
   const listeners: ((saved: boolean) => void)[] = [];
   let pending: ReturnType<typeof setTimeout> | undefined;
   let notesWereStored = hasStoredNotes(storage) ?? false;
+  let clearNoticed = false;
 
   const dropEdits = () => {
     editedDays.clear();
@@ -80,6 +81,7 @@ export const createNoteStore = (
     if (!cleared) return false;
     notes = {};
     dropEdits();
+    clearNoticed = true;
     return true;
   };
 
@@ -136,9 +138,15 @@ export const createNoteStore = (
       if (!forgetIfCleared()) notes = storedWithEdits();
     },
     reloadAfterClear: () => {
-      dropEdits();
-      notes = readNotes(storage) ?? {};
-      notesWereStored = hasStoredNotes(storage) ?? notesWereStored;
+      const stored = hasStoredNotes(storage);
+      if (stored === undefined) return;
+      if (!clearNoticed) {
+        notes = {};
+        dropEdits();
+      }
+      clearNoticed = false;
+      notesWereStored = stored;
+      notes = storedWithEdits();
     }
   };
 };

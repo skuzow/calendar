@@ -78,11 +78,19 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
     renderCount();
   };
 
-  const syncFromStorage = ({ cleared = false } = {}) => {
-    if (cleared) store.reloadAfterClear();
-    else store.reload();
+  const showSynced = () => {
     showStoredNotes();
     editor.synced();
+  };
+
+  const syncFromStorage = () => {
+    store.reload();
+    showSynced();
+  };
+
+  const syncAfterClear = () => {
+    store.reloadAfterClear();
+    showSynced();
   };
 
   const flashSaved = () => {
@@ -131,5 +139,5 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
     if (saved) flashSaved();
   });
 
-  return { show, shown: () => shown, syncFromStorage };
+  return { show, shown: () => shown, syncFromStorage, syncAfterClear };
 };

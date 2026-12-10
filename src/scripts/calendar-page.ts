@@ -30,8 +30,8 @@ mountMonthNavigation({
 });
 window.addEventListener('pagehide', store.flush);
 window.addEventListener('storage', (event) => {
-  if (event.key === NOTES_KEY || event.key === null)
-    view.syncFromStorage({ cleared: event.key === null });
+  if (event.key === null) view.syncAfterClear();
+  else if (event.key === NOTES_KEY) view.syncFromStorage();
 });
 setUpThemeSwitch();
 setUpShareSheet({ locale, store, shownMonth: view.shown });

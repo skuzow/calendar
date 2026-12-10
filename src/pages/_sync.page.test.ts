@@ -223,6 +223,7 @@ describe('keeping open tabs in sync', () => {
     typeInto(dayField(december9), 'Dentist');
     localStorage.clear();
     typeInto(dayField(december3), 'Gym');
+    clearSiteDataFromAnotherTab();
     vi.advanceTimersByTime(350);
 
     expect(storedNotes()).toEqual({ '2026-12-03': 'Gym' });
@@ -237,6 +238,9 @@ describe('keeping open tabs in sync', () => {
     });
 
     typeInto(dayField(december9), 'Dentist');
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: null, storageArea: localStorage })
+    );
     vi.advanceTimersByTime(350);
     getItem.mockRestore();
 
