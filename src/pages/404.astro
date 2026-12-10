@@ -14,6 +14,7 @@ const notFoundTitles = locales.map(
   <header class="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6">
     <a
       href={languages[defaultLocale].home}
+      data-home
       class="text-ink mr-auto flex items-center gap-2.5 font-medium no-underline"
     >
       <Mark />
@@ -24,14 +25,17 @@ const notFoundTitles = locales.map(
     <p class="text-stone font-mono text-[11px] leading-none tracking-[0.071em] uppercase">
       404
     </p>
-    {locales.map((locale, index) => {
+    {locales.map((locale) => {
       const local = dictionaryFor(locale);
-      const Heading = index === 0 ? 'h1' : 'h2';
       return (
-        <section lang={locale} class="mt-4 not-first-of-type:mt-12">
-          <Heading class="text-ink text-[40px] leading-none font-[450] tracking-[-0.06em] sm:text-[56px]">
+        <section
+          lang={locale}
+          data-title={[local.pageNotFound, local.title].join(' · ')}
+          class="mt-4 not-first-of-type:mt-12"
+        >
+          <h1 class="text-ink text-[40px] leading-none font-[450] tracking-[-0.06em] sm:text-[56px]">
             {local.pageNotFound}
-          </Heading>
+          </h1>
           <p class="text-charcoal mt-6 text-base">{local.noPageHere}</p>
           <a
             href={languages[locale].home}

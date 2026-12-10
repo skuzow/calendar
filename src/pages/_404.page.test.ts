@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderPage } from '@/testing/page';
 import NotFoundPage from './404.astro';
 
@@ -9,6 +9,22 @@ const notFoundPageScript = () => import('@/scripts/not-found-page');
 beforeEach(() => {
   document.cookie = 'lang=; Max-Age=0; Path=/';
 });
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  window.history.replaceState(null, '', '/');
+});
+
+const visit = (pathname: string) =>
+  window.history.replaceState(null, '', pathname);
+
+const browserPrefers = (...languages: string[]) =>
+  vi.spyOn(navigator, 'languages', 'get').mockReturnValue(languages);
+
+const shownLanguages = () =>
+  [...document.querySelectorAll<HTMLElement>('main [lang]')]
+    .filter((section) => !section.hidden)
+    .map((section) => section.lang);
 
 const follow = (link: HTMLAnchorElement) => {
   document.addEventListener('click', (event) => event.preventDefault(), {
@@ -65,4 +81,74 @@ describe('unknown address', () => {
     expect(document.cookie).toContain('lang=en');
     expect(backLink('en').getAttribute('href')).toBe('/');
   });
+});
+
+describe('unknown address with scripts on', () => {
+  it('shows only English on an address outside /es/', async () => {
+    visit('/nope');
+    browserPrefers('en-US');
+
+    await renderPage(NotFoundPage, notFoundPageScript);
+
+    expect(shownLanguages()).toEqual(['en']);
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.title).toBe('Page not found · Calendar');
+  });
+
+  it('shows only Spanish, under a top heading, on an address in /es/', async () => {
+    visit('/es/nope');
+    browserPrefers('en-US');
+
+    await renderPage(NotFoundPage, notFoundPageScript);
+
+    expect(shownLanguages()).toEqual(['es']);
+    expect(document.documentElement.lang).toBe('es');
+    expect(document.title).toBe('Página no encontrada · Calendar');
+    expect(section('es').querySelector('h1')?.textContent?.trim()).toBe(
+      'Página no encontrada'
+    );
+    expect(document.querySelector('header a')?.getAttribute('href')).toBe(
+      '/es/'
+    );
+  });
+
+  it('prefers the address over a remembered language', async () => {
+    visit('/es/nope');
+    document.cookie = 'lang=en; Path=/';
+
+    await renderPage(NotFoundPage, notFoundPageScript);
+
+    expect(shownLanguages()).toEqual(['es']);
+  });
+
+  it('shows the remembered language outside /es/', async () => {
+    visit('/nope');
+    browserPrefers('en-US');
+    document.cookie = 'lang=es; Path=/';
+
+    await renderPage(NotFoundPage, notFoundPageScript);
+
+    expect(shownLanguages()).toEqual(['es']);
+  });
+
+  it('falls back to a browser whose first language is Spanish', async () => {
+    visit('/nope');
+    browserPrefers('es-MX', 'en');
+
+    await renderPage(NotFoundPage, notFoundPageScript);
+
+    expect(shownLanguages()).toEqual(['es']);
+  });
+
+  it.each([['/espresso'], ['/fr/nope']])(
+    'shows English on %s with an English browser',
+    async (pathname) => {
+      visit(pathname);
+      browserPrefers('en-GB', 'es');
+
+      await renderPage(NotFoundPage, notFoundPageScript);
+
+      expect(shownLanguages()).toEqual(['en']);
+    }
+  );
 });
