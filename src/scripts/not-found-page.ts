@@ -5,7 +5,7 @@ const asLocale = (candidate: string | undefined): Locale | undefined =>
   locales.find((locale) => locale === candidate?.toLowerCase());
 
 const languageOfAddress = () =>
-  /^\/([a-z]{2})(?:\/|$)/i.exec(window.location.pathname)?.[1];
+  /^\/es(?:\/|$)/i.test(window.location.pathname) ? 'es' : undefined;
 
 const browserLanguage = () => navigator.languages[0]?.split('-')[0];
 

@@ -151,6 +151,10 @@ describe('keeping open tabs in sync', () => {
     dayField(december9).focus();
     localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-09': 'Gym' }));
     vi.advanceTimersByTime(350);
+
+    expect(dayField(december9).value).toBe('Gym');
+    expect(document.activeElement).toBe(dayField(december9));
+
     writeFromAnotherTab({ '2026-12-03': 'Yoga', '2026-12-09': 'Gym' });
 
     expect(dayField(december9).value).toBe('Gym');

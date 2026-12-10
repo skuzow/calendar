@@ -194,6 +194,10 @@ describe('the phone layout', () => {
     dayEditor().focus();
     withNotes({ '2026-12-09': 'Gym' });
     vi.advanceTimersByTime(350);
+
+    expect(dayEditor().value).toBe('Gym');
+    expect(document.activeElement).toBe(dayEditor());
+
     writeFromAnotherTab({ '2026-12-03': 'Yoga', '2026-12-09': 'Gym' });
 
     expect(dayEditor().value).toBe('Gym');
