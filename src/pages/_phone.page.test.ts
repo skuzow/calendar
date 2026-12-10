@@ -185,6 +185,18 @@ describe('the phone layout', () => {
     ).toBe('Gym');
   });
 
+  it('does not bring back a Note another tab deleted while the Field had focus', async () => {
+    withNotes({ '2026-12-09': 'Dentist' });
+    await renderPage(IndexPage);
+
+    dayEditor().focus();
+    writeFromAnotherTab({});
+    typeInto(dayEditor(), `${dayEditor().value}Gym`);
+    vi.advanceTimersByTime(350);
+
+    expect(storedNotes()).toEqual({ '2026-12-09': 'Gym' });
+  });
+
   it('follows the Shown Month with the selection, the Field and the list', async () => {
     withNotes({ '2026-12-24': 'Trip', '2027-01-15': 'Ski' });
     await renderPage(IndexPage);

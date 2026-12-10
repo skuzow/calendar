@@ -78,14 +78,19 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
 
   const syncFromStorage = () => {
     const typing = focusedKey();
+    const typedNote = typing === undefined ? undefined : store.note(typing);
     store.reload();
+    const keptKey =
+      typing !== undefined && store.note(typing) === typedNote
+        ? typing
+        : undefined;
     for (const field of grid.querySelectorAll<HTMLTextAreaElement>(
       'textarea[data-key]'
     ))
-      if (field.dataset.key !== typing)
+      if (field.dataset.key !== keptKey)
         field.value = store.note(field.dataset.key!);
     renderCount();
-    editor.synced();
+    editor.synced(keptKey);
   };
 
   const flashSaved = () => {

@@ -115,7 +115,7 @@ describe('keeping open tabs in sync', () => {
     });
   });
 
-  it('shows the newer Note once an unedited Day loses focus', async () => {
+  it('shows the newer Note in a Day with focus and nothing unsaved', async () => {
     localStorage.setItem(
       NOTES_KEY,
       JSON.stringify({ '2026-12-09': 'Dentist' })
@@ -124,9 +124,23 @@ describe('keeping open tabs in sync', () => {
 
     dayField(december9).focus();
     writeFromAnotherTab({ '2026-12-09': 'Gym' });
-    expect(dayField(december9).value).toBe('Dentist');
 
-    dayField(december9).blur();
     expect(dayField(december9).value).toBe('Gym');
+    expect(document.activeElement).toBe(dayField(december9));
+  });
+
+  it('does not bring back a Note another tab deleted while its Day had focus', async () => {
+    localStorage.setItem(
+      NOTES_KEY,
+      JSON.stringify({ '2026-12-09': 'Dentist' })
+    );
+    await renderPage(IndexPage);
+
+    dayField(december9).focus();
+    writeFromAnotherTab({});
+    typeInto(dayField(december9), `${dayField(december9).value}Gym`);
+    vi.advanceTimersByTime(350);
+
+    expect(storedNotes()).toEqual({ '2026-12-09': 'Gym' });
   });
 });
