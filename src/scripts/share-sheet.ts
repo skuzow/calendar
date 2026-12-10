@@ -72,6 +72,13 @@ export const setUpShareSheet = ({
 
   let latestDraw = 0;
 
+  const release = () => {
+    if (image) URL.revokeObjectURL(image.url);
+    image = undefined;
+    preview.removeAttribute('src');
+    preview.alt = '';
+  };
+
   const draw = async (month: YearMonth) => {
     try {
       return await drawMonthImage({
@@ -89,10 +96,7 @@ export const setUpShareSheet = ({
     const thisDraw = ++latestDraw;
     const name = monthName(locale, month.month);
     title.textContent = t.shareMonth(name, month.year);
-    if (image) URL.revokeObjectURL(image.url);
-    image = undefined;
-    preview.removeAttribute('src');
-    preview.alt = '';
+    release();
     const blob = await draw(month);
     if (thisDraw !== latestDraw) return;
     if (!blob) {
@@ -110,7 +114,9 @@ export const setUpShareSheet = ({
   };
 
   sheet.subscribe('openChange', ({ open }) => {
-    if (!open) latestDraw++;
+    if (open) return;
+    latestDraw++;
+    release();
   });
 
   required('[data-share]').addEventListener('click', () => {

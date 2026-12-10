@@ -143,6 +143,19 @@ describe('sharing the Month Image', () => {
     await previewShown();
   });
 
+  it('lets go of the Month Image once the Share sheet is closed', async () => {
+    const revoke = vi.spyOn(URL, 'revokeObjectURL');
+    await renderPage(EnglishPage);
+    button('Share').click();
+    await previewShown();
+    const url = preview().getAttribute('src');
+
+    button('Close').click();
+
+    expect(revoke).toHaveBeenCalledWith(url);
+    expect(preview().hasAttribute('src')).toBe(false);
+  });
+
   it('offers only the image drawn for the latest opening', async () => {
     const saved = downloads();
     const draws: ((blob: Blob) => void)[] = [];
