@@ -14,10 +14,13 @@ interface MonthNavigationOptions {
   show: (month: YearMonth, dayToSelect?: number) => void;
 }
 
+export const SHOWN_MONTH_WRITTEN = 'calendar:shown-month-written';
+
 const writeAddress = (month: YearMonth) => {
   const address = new URL(window.location.href);
   address.searchParams.set('month', monthParam(month));
   window.history.replaceState(window.history.state, '', address);
+  window.dispatchEvent(new Event(SHOWN_MONTH_WRITTEN));
 };
 
 const yearOption = (model: HTMLElement, year: number) => {

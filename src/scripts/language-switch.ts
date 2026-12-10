@@ -1,4 +1,5 @@
 import { rememberLanguage } from './language-cookie';
+import { SHOWN_MONTH_WRITTEN } from './month-navigation';
 
 const withShownMonth = (home: string) => {
   const month = new URLSearchParams(window.location.search).get('month');
@@ -21,4 +22,5 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>(
   link.addEventListener('click', follow);
   link.addEventListener('auxclick', follow);
   link.addEventListener('contextmenu', pointAtShownMonth);
+  window.addEventListener(SHOWN_MONTH_WRITTEN, pointAtShownMonth);
 }

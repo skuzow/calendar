@@ -142,6 +142,19 @@ describe('language', () => {
     expect(document.cookie).not.toContain('lang=');
   });
 
+  it('points at the month on screen as soon as the month changes', async () => {
+    visitAt('/?month=2027-03');
+    await renderPage(EnglishPage);
+
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })
+    );
+
+    expect(languageLink('Español').getAttribute('href')).toBe(
+      '/es/?month=2027-04'
+    );
+  });
+
   it('links to the bare page when no month is in the address', async () => {
     await renderPage(EnglishPage);
 

@@ -19,10 +19,10 @@ const isBlank = (text: string) => text.trim() === '';
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const readNotes = (storage: Storage | undefined): Notes => {
+const readNotes = (storage: Storage | undefined): Notes | undefined => {
   try {
     const parsed: unknown = JSON.parse(storage?.getItem(NOTES_KEY) ?? '{}');
-    if (!isRecord(parsed)) return {};
+    if (!isRecord(parsed)) return undefined;
     return Object.fromEntries(
       Object.entries(parsed).filter(
         (entry): entry is [string, string] =>
@@ -30,7 +30,7 @@ const readNotes = (storage: Storage | undefined): Notes => {
       )
     );
   } catch {
-    return {};
+    return undefined;
   }
 };
 
@@ -48,12 +48,14 @@ export const createNoteStore = (
   storage: Storage | undefined,
   delay = SAVE_DELAY_MS
 ): NoteStore => {
-  let notes = readNotes(storage);
+  let notes = readNotes(storage) ?? {};
   const editedDays = new Set<string>();
   const listeners: ((saved: boolean) => void)[] = [];
   let pending: ReturnType<typeof setTimeout> | undefined;
 
-  const withEdits = (stored: Notes) => {
+  const storedWithEdits = () => {
+    const stored = readNotes(storage);
+    if (!stored) return notes;
     for (const key of editedDays) {
       const text = notes[key];
       if (text === undefined) delete stored[key];
@@ -64,7 +66,7 @@ export const createNoteStore = (
 
   const persist = () => {
     pending = undefined;
-    notes = withEdits(readNotes(storage));
+    notes = storedWithEdits();
     const saved = writeNotes(storage, notes);
     if (saved) editedDays.clear();
     for (const listener of listeners) listener(saved);
@@ -92,7 +94,7 @@ export const createNoteStore = (
       listeners.push(listener);
     },
     reload: () => {
-      notes = withEdits(readNotes(storage));
+      notes = storedWithEdits();
     }
   };
 };

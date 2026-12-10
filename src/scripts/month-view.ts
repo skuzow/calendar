@@ -117,6 +117,12 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
       ?.focus();
   });
 
+  grid.addEventListener('focusout', (event) => {
+    const field = event.target;
+    if (field instanceof HTMLTextAreaElement && field.dataset.key)
+      field.value = store.note(field.dataset.key);
+  });
+
   grid.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && event.target instanceof HTMLTextAreaElement)
       event.target.blur();

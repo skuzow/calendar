@@ -166,4 +166,24 @@ describe('sharing the Month Image', () => {
     button('Download').click();
     expect(saved).toHaveLength(1);
   });
+
+  it('drops the image of a Share sheet closed before it was drawn', async () => {
+    const draws: [(blob: Blob) => void, (error: Error) => void][] = [];
+    drawing.drawMonthImage.mockImplementation(
+      () =>
+        new Promise<Blob>((resolve, reject) => draws.push([resolve, reject]))
+    );
+    await renderPage(EnglishPage);
+
+    button('Share').click();
+    button('Close').click();
+    draws[0]![0](new Blob(['old'], { type: 'image/png' }));
+    button('Share').click();
+    button('Close').click();
+    draws[1]![1](new Error('No canvas'));
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(preview().hasAttribute('src')).toBe(false);
+    expect(toastText()).not.toContain('Couldn’t make the image');
+  });
 });

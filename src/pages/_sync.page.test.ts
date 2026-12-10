@@ -114,4 +114,19 @@ describe('keeping open tabs in sync', () => {
       '2026-12-09': 'Dentist'
     });
   });
+
+  it('shows the newer Note once an unedited Day loses focus', async () => {
+    localStorage.setItem(
+      NOTES_KEY,
+      JSON.stringify({ '2026-12-09': 'Dentist' })
+    );
+    await renderPage(IndexPage);
+
+    dayField(december9).focus();
+    writeFromAnotherTab({ '2026-12-09': 'Gym' });
+    expect(dayField(december9).value).toBe('Dentist');
+
+    dayField(december9).blur();
+    expect(dayField(december9).value).toBe('Gym');
+  });
 });

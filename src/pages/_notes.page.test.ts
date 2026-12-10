@@ -140,6 +140,20 @@ describe('writing Notes on Days', () => {
     }
   });
 
+  it('keeps every Note when the stored Notes turn unreadable before a save', async () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
+    await renderPage(IndexPage);
+
+    localStorage.setItem(NOTES_KEY, 'not json');
+    typeInto(dayField(december9), 'Dentist');
+    vi.advanceTimersByTime(350);
+
+    expect(storedNotes()).toEqual({
+      '2026-12-03': 'Yoga',
+      '2026-12-09': 'Dentist'
+    });
+  });
+
   it('counts no notes once the only Note is cleared', async () => {
     localStorage.setItem(
       NOTES_KEY,

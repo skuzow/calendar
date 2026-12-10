@@ -114,6 +114,8 @@ export const mountDayEditor = ({
     noteChanged();
   });
 
+  field.addEventListener('blur', renderField);
+
   list.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const key =
