@@ -67,6 +67,7 @@ nvm use
 # Install pnpm globally if you don't have it:
 npm install -g pnpm
 
+# pnpm then switches to the version pinned in packageManager,
 # and install dependencies:
 pnpm install
 ```
@@ -78,6 +79,8 @@ pnpm dev
 ```
 
 Open up [http://localhost:4321](http://localhost:4321) and make your changes ⚡️.
+
+`pnpm build` writes the static site to `dist/`.
 
 4. Check your changes before opening a pull request:
 
