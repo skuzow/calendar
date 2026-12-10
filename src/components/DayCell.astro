@@ -1,0 +1,60 @@
+---
+import type { Locale } from '@/i18n';
+import { dictionaryFor } from '@/i18n';
+import { fullDate } from '@/i18n/dates';
+import { twoDigits, type Day } from '@/lib/month-grid';
+
+interface Props {
+  locale: Locale;
+  day?: Day;
+}
+
+const { locale, day } = Astro.props;
+const t = dictionaryFor(locale);
+const numeral = day ? twoDigits(day.number) : '';
+const editable = !day || day.inMonth;
+---
+
+<div
+  data-day
+  data-weekend={day?.weekend ? '' : undefined}
+  data-outside={day && !day.inMonth ? '' : undefined}
+  data-today={day?.today ? '' : undefined}
+  class="group bg-surface data-outside:bg-paper data-weekend:bg-paper sm:focus-within:inset-ring-ink max-sm:data-selected:inset-ring-ink relative flex min-h-31 cursor-text flex-col gap-1.5 px-3 pt-2.5 pb-2 transition-shadow duration-150 data-outside:cursor-default max-sm:min-h-0 max-sm:items-center max-sm:justify-center max-sm:gap-1 max-sm:overflow-hidden max-sm:p-0 sm:focus-within:z-1 sm:focus-within:inset-ring max-sm:data-selected:z-1 max-sm:data-selected:inset-ring"
+>
+  <span
+    data-numeral
+    class="text-stone group-hover:text-ink group-data-outside:text-ash group-data-today:bg-ink group-data-today:text-on-ink inline-grid h-[22px] place-items-center self-start font-mono text-xs/none tabular-nums transition-colors duration-150 group-data-today:min-w-[22px] group-data-today:rounded-full group-data-today:px-[7px] max-sm:self-center"
+  >
+    {numeral}
+  </span>
+  <span
+    data-dot
+    aria-hidden="true"
+    class="group-data-noted:bg-ink size-1 rounded-full sm:hidden"
+  ></span>
+  {editable && <textarea
+    data-note
+    aria-label={
+      day ? t.dayNote(fullDate(locale, day.date), day.date.year) : undefined
+    }
+    aria-current={day?.today ? 'date' : undefined}
+    data-key={day?.key}
+    spellcheck="false"
+    class="text-ink caret-ink min-h-0 w-full flex-1 resize-none overflow-hidden border-0 bg-transparent p-0 text-[13px]/[1.45] mask-b-from-[calc(100%-1.25rem)] outline-none focus:overflow-y-auto focus:mask-none focus:ring-0 focus:outline-none max-sm:hidden"
+  ></textarea>}
+  {editable && (
+    <button
+      type="button"
+      data-pick
+      data-key={day?.key}
+      aria-label={
+        day
+          ? t.dayChoice(fullDate(locale, day.date), day.date.year, false)
+          : undefined
+      }
+      aria-pressed="false"
+      class="touch-target focus-visible:outline-ink absolute inset-0 cursor-pointer outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 sm:hidden"
+    ></button>
+  )}
+</div>

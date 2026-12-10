@@ -1,0 +1,52 @@
+import type { Dictionary } from './en';
+
+export const es: Dictionary = {
+  title: 'Calendar',
+  description:
+    'Un calendario mensual que escribes en el sitio y compartes como imagen. Tus notas se quedan en tu navegador.',
+  ogLocale: 'es_ES',
+  ogImageAlt: 'Calendar. Escribe en cada día. Comparte el mes como imagen.',
+  home: 'Calendar',
+  monthGrid: 'Mes',
+  footer: 'Las notas solo se guardan en este navegador.',
+  language: 'Idioma',
+  theme: 'Tema',
+  lightTheme: 'Tema claro',
+  darkTheme: 'Tema oscuro',
+  dayNote: (fullDate: string, year: number) =>
+    `Nota del ${fullDate} de ${year}`,
+  noteCount: (count: number) => {
+    if (count === 0) return 'Sin notas';
+    if (count === 1) return '1 nota';
+    return `${count} notas`;
+  },
+  saved: 'Guardado',
+  share: 'Compartir',
+  shareMonth: (month: string, year: number) => `Compartir ${month} ${year}`,
+  monthImage: (month: string, year: number) =>
+    `Imagen de ${month} ${year} con sus notas`,
+  imageFormat: 'PNG 1920 × 1080',
+  download: 'Descargar',
+  close: 'Cerrar',
+  imageDownloaded: 'Imagen descargada',
+  copy: 'Copiar',
+  shareFile: 'Compartir…',
+  imageCopied: 'Imagen copiada',
+  imageShared: 'Imagen compartida',
+  imageFailed: 'No se pudo crear la imagen. Inténtalo de nuevo.',
+  shareFailed: 'No se pudo compartir. Prueba a descargarla.',
+  copyFailed: 'El navegador no deja copiar imágenes. Descárgala.',
+  dayChoice: (fullDate: string, year: number, noted: boolean) =>
+    `${fullDate} de ${year}${noted ? ', con nota' : ''}`,
+  monthNotes: 'Este mes',
+  noMonthNotes: 'Toca un día para escribir.',
+  today: 'Hoy',
+  previousMonth: 'Mes anterior',
+  nextMonth: 'Mes siguiente',
+  month: 'Mes',
+  year: 'Año',
+  notifications: 'Notificaciones',
+  pageNotFound: 'Página no encontrada',
+  noPageHere: 'No hay ninguna página en esta dirección.',
+  backToCalendar: 'Volver al calendario'
+};

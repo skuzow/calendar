@@ -1,0 +1,82 @@
+interface HappyDomWindow {
+  happyDOM: {
+    setViewport(viewport: { width: number; height: number }): void;
+  };
+}
+
+export const atPhoneWidth = () => {
+  (window as unknown as HappyDomWindow).happyDOM.setViewport({
+    width: 390,
+    height: 844
+  });
+};
+
+export const dayEditor = () => {
+  const field = document.querySelector<HTMLTextAreaElement>('#day-field');
+  if (!field) throw new Error('No Day editor field');
+  return field;
+};
+
+export const dayEditorLabel = () =>
+  document.querySelector(`label[for="${dayEditor().id}"]`)?.textContent?.trim();
+
+export const dayButtons = () => [
+  ...document.querySelectorAll<HTMLButtonElement>('[data-day] button')
+];
+
+export const dayButton = (name: string) => {
+  const button = dayButtons().find(
+    (candidate) => candidate.getAttribute('aria-label') === name
+  );
+  if (!button) throw new Error(`No Day button named "${name}"`);
+  return button;
+};
+
+export const selectedDays = () =>
+  dayButtons()
+    .filter((button) => button.getAttribute('aria-pressed') === 'true')
+    .map((button) => button.getAttribute('aria-label'));
+
+const hasDot = (day: HTMLElement) => {
+  const dot = day.querySelector('[data-dot]');
+  return dot !== null && 'noted' in day.dataset;
+};
+
+export const daysWithDot = () =>
+  [...document.querySelectorAll<HTMLElement>('[data-day]')]
+    .filter(hasDot)
+    .map((day) => day.querySelector('[data-numeral]')!.textContent!.trim());
+
+export const monthNotesList = () => {
+  const list = document.querySelector('[data-month-notes]');
+  if (!list) throw new Error('No list of the month’s Notes');
+  return list;
+};
+
+export const monthNotesRows = () =>
+  [...monthNotesList().querySelectorAll('li')].map((row) =>
+    [...row.querySelectorAll('span')]
+      .map((part) => part.textContent!.trim())
+      .join(' ')
+  );
+
+export const monthNotesRow = (text: string) => {
+  const row = [...monthNotesList().querySelectorAll('li button')].find(
+    (button) => button.textContent!.includes(text)
+  );
+  if (!row) throw new Error(`No row for "${text}"`);
+  return row as HTMLButtonElement;
+};
+
+const hiddenOnPhone = (element: Element | null): boolean =>
+  element !== null &&
+  (element.classList.contains('max-sm:hidden') ||
+    element.hasAttribute('hidden') ||
+    hiddenOnPhone(element.parentElement));
+
+export const phoneControls = () =>
+  [
+    ...document.querySelectorAll<HTMLElement>(
+      'a[href], button, textarea, input:not([type=hidden]), select'
+    )
+  ].filter((control) => !hiddenOnPhone(control));

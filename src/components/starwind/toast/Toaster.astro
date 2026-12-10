@@ -1,0 +1,60 @@
+---
+import Check from '@tabler/icons/outline/check.svg';
+import type { HTMLAttributes } from 'astro/types';
+
+import './styles.css';
+import ToastPrimitive from '@starwind-ui/astro/toast';
+import { toastContent, toastItem, toastTitle, toastViewport } from './variants';
+
+type Props = HTMLAttributes<'div'> & {
+  label: string;
+  limit?: number;
+  duration?: number;
+};
+
+const {
+  class: className,
+  label,
+  duration = 2400,
+  limit = 3,
+  ...rest
+} = Astro.props;
+---
+
+<div
+  {...rest}
+  class={toastViewport({ class: className })}
+  data-sw-toast-viewport
+  data-position="bottom-center"
+  data-limit={limit}
+  data-duration={duration}
+  role="region"
+  aria-live="polite"
+  aria-atomic="false"
+  aria-relevant="additions text"
+  aria-label={label}
+  tabindex="-1"
+  data-slot="toast-viewport"
+>
+  <slot>
+    <ToastPrimitive.Template variant="default">
+      <ToastPrimitive.Root
+        class={toastItem()}
+        variant="default"
+        data-slot="toast"
+      >
+        <ToastPrimitive.Content
+          class={toastContent()}
+          data-slot="toast-content"
+        >
+          <ToastPrimitive.Title class={toastTitle()} data-slot="toast-title">
+            <Check stroke-width={1.5} aria-hidden="true" />
+            <ToastPrimitive.TitleText data-slot="toast-title-text">
+              Title
+            </ToastPrimitive.TitleText>
+          </ToastPrimitive.Title>
+        </ToastPrimitive.Content>
+      </ToastPrimitive.Root>
+    </ToastPrimitive.Template>
+  </slot>
+</div>

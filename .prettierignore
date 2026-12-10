@@ -1,0 +1,13 @@
+dist/
+.astro/
+node_modules/
+pnpm-lock.yaml
+*.log
+*.woff2
+*.png
+*.jpg
+*.jpeg
+*.avif
+*.webp
+*.gif
+*.svg

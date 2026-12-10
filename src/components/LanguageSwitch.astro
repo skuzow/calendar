@@ -1,0 +1,31 @@
+---
+import type { Locale } from '@/i18n';
+import { dictionaryFor, languages } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = dictionaryFor(locale);
+---
+
+<nav
+  aria-label={t.language}
+  data-language-switch
+  class="bg-surface shadow-ring-hair inline-flex gap-0.5 rounded-md p-0.5"
+>
+  {Object.entries(languages).map(([option, { code, name, home }]) => (
+    <a
+      href={home}
+      hreflang={option}
+      lang={option}
+      aria-label={name}
+      aria-current={option === locale ? 'page' : undefined}
+      data-language={option}
+      class="touch-target text-stone hover:text-ink aria-[current=page]:bg-ink aria-[current=page]:text-on-ink focus-visible:outline-ink grid h-[26px] min-w-[26px] place-items-center rounded-[4px] px-2 font-mono text-[11px] leading-none tracking-[0.071em] no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      {code}
+    </a>
+  ))}
+</nav>

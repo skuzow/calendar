@@ -1,0 +1,77 @@
+---
+import Copy from '@tabler/icons/outline/copy.svg';
+import Download from '@tabler/icons/outline/download.svg';
+import Share from '@tabler/icons/outline/share-2.svg';
+import { Button } from '@/components/starwind/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '@/components/starwind/dialog';
+import type { Locale } from '@/i18n';
+import { dictionaryFor } from '@/i18n';
+import { monthName } from '@/i18n/dates';
+import type { YearMonth } from '@/lib/month-grid';
+
+interface Props {
+  locale: Locale;
+  month: YearMonth;
+}
+
+const { locale, month } = Astro.props;
+const t = dictionaryFor(locale);
+---
+
+<Dialog data-share-sheet>
+  <DialogContent closeLabel={t.close}>
+    <DialogHeader>
+      <DialogTitle data-share-title>
+        {t.shareMonth(monthName(locale, month.month), month.year)}
+      </DialogTitle>
+    </DialogHeader>
+    <div class="bg-paper p-4 sm:p-6">
+      <img
+        data-share-preview
+        alt=""
+        width="1920"
+        height="1080"
+        class="bg-paper shadow-ring-hair aspect-video h-auto w-full rounded-md"
+      />
+    </div>
+    <DialogFooter>
+      <span class="text-stone font-mono text-[11px]/[1.5] tracking-[0.071em] uppercase">
+        {t.imageFormat}
+      </span>
+      <div class="flex flex-wrap gap-2 max-sm:w-full">
+        <Button
+          size="md"
+          variant="outline"
+          data-share-copy
+          class="touch-target max-sm:flex-1"
+        >
+          <Copy stroke-width={1.5} aria-hidden="true" />
+          {t.copy}
+        </Button>
+        <Button
+          size="md"
+          variant="outline"
+          data-share-download
+          class="touch-target max-sm:flex-1"
+        >
+          <Download stroke-width={1.5} aria-hidden="true" />
+          {t.download}
+        </Button>
+        <Button
+          size="md"
+          data-share-file
+          class="touch-target max-sm:basis-full"
+        >
+          <Share stroke-width={1.5} aria-hidden="true" />
+          {t.shareFile}
+        </Button>
+      </div>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>

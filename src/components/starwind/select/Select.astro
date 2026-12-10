@@ -1,0 +1,63 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { select } from './variants';
+
+type Props = Omit<HTMLAttributes<'div'>, 'defaultValue' | 'onChange'> & {
+  autoComplete?: string;
+  defaultOpen?: boolean;
+  defaultValue?: string | null;
+  disabled?: boolean;
+  form?: string;
+  highlightItemOnHover?: boolean;
+  modal?: boolean;
+  name?: string;
+  readOnly?: boolean;
+  required?: boolean;
+};
+
+const {
+  autoComplete,
+  defaultOpen = false,
+  defaultValue,
+  disabled = false,
+  form,
+  highlightItemOnHover = true,
+  modal = true,
+  name,
+  readOnly = false,
+  required = false,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<div
+  {...rest}
+  class={select({ class: className })}
+  data-sw-select
+  data-autocomplete={autoComplete}
+  data-default-open={defaultOpen ? 'true' : undefined}
+  data-default-value={defaultValue ?? undefined}
+  data-disabled={disabled ? '' : undefined}
+  data-form={form}
+  data-highlight-item-on-hover={highlightItemOnHover ? 'true' : 'false'}
+  data-modal={modal ? 'true' : 'false'}
+  data-name={name}
+  data-readonly={readOnly ? '' : undefined}
+  data-required={required ? '' : undefined}
+  data-state={defaultOpen ? 'open' : 'closed'}
+  data-slot="select"
+>
+  <input
+    data-sw-select-input
+    type={required ? undefined : 'hidden'}
+    class="sr-only"
+    autocomplete={autoComplete}
+    form={form}
+    name={name}
+    value={defaultValue ?? ''}
+    aria-hidden="true"
+    tabindex="-1"
+  />
+  <slot />
+</div>
