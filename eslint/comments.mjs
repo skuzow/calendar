@@ -2,13 +2,13 @@ import css from '@eslint/css';
 import { tailwind4 } from 'tailwind-csstree';
 
 const COMMENT_MESSAGE =
-  'Comments are banned (ADR-0004): move this into a name, a test, an ADR or the glossary, or delete it. Start it with `why:` only if it holds a reason the code cannot show.';
+  'Comments are banned (ADR-0005): move this into a name, a test, an ADR or the glossary, or delete it. Start it with `why:` only if it holds a reason the code cannot show.';
 
 const DIRECTIVE_REASON_MESSAGE =
-  'Give this directive its reason after ` -- ` (ADR-0004).';
+  'Give this directive its reason after ` -- ` (ADR-0005).';
 
 const STYLE_BLOCK_MESSAGE =
-  'Style components with Tailwind classes, or put shared CSS in a .css file (ADR-0004).';
+  'Style components with Tailwind classes, or put shared CSS in a .css file (ADR-0005).';
 
 const ESLINT_LINE_DIRECTIVE = /^eslint-disable(-next)?-line(\s|$)/;
 

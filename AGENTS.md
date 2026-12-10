@@ -16,7 +16,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ## Comments
 
-Read ADR-0004 in `docs/adr/` before writing code. Comments are banned: move what a comment would say into a name, a test, an ADR or the glossary. Only tool directives with a ` -- reason` and comments that start with `why:` pass `pnpm lint`. Astro `<style>` blocks fail it too.
+Read ADR-0005 in `docs/adr/` before writing code. Comments are banned: move what a comment would say into a name, a test, an ADR or the glossary. Only tool directives with a ` -- reason` and comments that start with `why:` pass `pnpm lint`. Astro `<style>` blocks fail it too.
 
 ## Privacy
 

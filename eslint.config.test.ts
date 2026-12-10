@@ -11,7 +11,7 @@ const lint = async (filePath: string, code: string) => {
 
 const commentBanned = {
   ruleId: 'calendar/no-comments',
-  message: expect.stringContaining('ADR-0004')
+  message: expect.stringContaining('ADR-0005')
 };
 
 describe('comments', () => {
@@ -162,7 +162,7 @@ describe('tool directives', () => {
     ).toEqual([
       {
         ruleId: 'calendar/directive-reason',
-        message: expect.stringContaining('ADR-0004')
+        message: expect.stringContaining('ADR-0005')
       }
     ]);
   });

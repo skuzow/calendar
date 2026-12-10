@@ -22,6 +22,6 @@ Use `add` only for a component we don't have yet. The CLI changes more than the 
    - **`pnpm-workspace.yaml`**: undo any change here, such as a `minimumReleaseAgeExclude` entry.
    - **`starwind.config.json`**: keep the new component in `components`; undo anything else.
 3. Swap the component's icons for the Tabler outline icons the Design System names (16px, stroke 1.5), and restyle it to the Design System.
-4. Remove the component's comments and any `<style>` block, moving shared CSS into `src/styles/` (ADR-0004).
+4. Remove the component's comments and any `<style>` block, moving shared CSS into `src/styles/` (ADR-0005).
 5. Run `pnpm format:fix`, then `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`.
 6. Check the component in a browser in both themes, because no test sees styling.

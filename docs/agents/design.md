@@ -18,6 +18,6 @@ The artifacts are written in Spanish. Code, docs and the glossary stay in Englis
 
 A visual change goes into the Design System first and then into code. So does anything that fails once built, such as a contrast that doesn't hold or a layout that breaks on a phone. Never let the code carry a look the Design System doesn't describe.
 
-Style with Tailwind classes, and put shared CSS in a `.css` file under `src/styles/`. Astro `<style>` blocks fail `pnpm lint` (ADR-0004).
+Style with Tailwind classes, and put shared CSS in a `.css` file under `src/styles/`. Astro `<style>` blocks fail `pnpm lint` (ADR-0005).
 
 The Design System's tokens live in `src/styles/starwind.css`: raw tokens (`--paper`, `--ink`, …) in `:root` and `.dark`, and Starwind's semantic variables mapped onto them once. Add or change a token there, under the same name the Design System uses.
