@@ -8,7 +8,7 @@ export type Notes = Record<string, string>;
 export interface NoteStore {
   note: (key: string) => string;
   countIn: (month: YearMonth) => number;
-  write: (key: string, text: string) => void;
+  write: (key: string, text: string) => boolean;
   flush: () => void;
   onSave: (listener: (saved: boolean) => void) => void;
   reload: () => void;
@@ -119,12 +119,13 @@ export const createNoteStore = (
       return Object.keys(notes).filter((key) => key.startsWith(prefix)).length;
     },
     write: (key, text) => {
-      forgetIfCleared();
+      const cleared = forgetIfCleared();
       if (isBlank(text)) delete notes[key];
       else notes[key] = text;
       editedDays.add(key);
       clearTimeout(pending);
       pending = setTimeout(persist, delay);
+      return cleared;
     },
     flush: () => {
       if (editedDays.size === 0) return;

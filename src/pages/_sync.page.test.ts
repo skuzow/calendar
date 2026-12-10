@@ -10,6 +10,7 @@ import {
   writeFromAnotherTab
 } from '@/testing/days';
 import { renderPage } from '@/testing/page';
+import { dayEditor } from '@/testing/phone';
 import IndexPage from './index.astro';
 
 const december3 = 'Note for Thursday, december 3, 2026';
@@ -228,6 +229,30 @@ describe('keeping open tabs in sync', () => {
 
     expect(storedNotes()).toEqual({ '2026-12-03': 'Gym' });
     expect(dayField(december9).value).toBe('');
+  });
+
+  it('clears the other Days as soon as a Note is typed after site data is cleared', async () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
+    await renderPage(IndexPage);
+
+    localStorage.clear();
+    typeInto(dayField(december9), 'Dentist');
+
+    expect(dayField(december3).value).toBe('');
+    expect(dayField(december9).value).toBe('Dentist');
+    expect(metaLine()).toBe('1 note');
+  });
+
+  it('clears the other Days as soon as a Note is typed in the Day editor after site data is cleared', async () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
+    await renderPage(IndexPage);
+
+    localStorage.clear();
+    typeInto(dayEditor(), 'Dentist');
+
+    expect(dayField(december3).value).toBe('');
+    expect(dayField(december9).value).toBe('Dentist');
+    expect(metaLine()).toBe('1 note');
   });
 
   it('keeps unsaved Notes when storage cannot be read', async () => {

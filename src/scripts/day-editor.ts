@@ -18,13 +18,15 @@ interface DayEditorOptions {
   store: NoteStore;
   today: CalendarDate;
   grid: HTMLElement;
+  siteDataCleared: () => void;
 }
 
 export const mountDayEditor = ({
   locale,
   store,
   today,
-  grid
+  grid,
+  siteDataCleared
 }: DayEditorOptions) => {
   const t = dictionaryFor(locale);
   const stamps = weekdayStamps(locale);
@@ -118,9 +120,10 @@ export const mountDayEditor = ({
 
   field.addEventListener('input', () => {
     if (!selected) return;
-    store.write(selected.key, field.value);
+    const cleared = store.write(selected.key, field.value);
     copyIntoGrid(selected.key);
     noteChanged();
+    if (cleared) siteDataCleared();
   });
 
   field.addEventListener('blur', () => {

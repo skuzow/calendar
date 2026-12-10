@@ -28,7 +28,13 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
   const year = required<HTMLElement>('[data-year]');
   const count = required<HTMLElement>('[data-note-count]');
   const saved = required<HTMLElement>('[data-saved]');
-  const editor = mountDayEditor({ locale, store, today, grid });
+  const editor = mountDayEditor({
+    locale,
+    store,
+    today,
+    grid,
+    siteDataCleared: () => showSynced()
+  });
   let shown: YearMonth = today;
   let savedFlash: ReturnType<typeof setTimeout> | undefined;
 
@@ -104,8 +110,9 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
   grid.addEventListener('input', (event) => {
     const field = event.target;
     if (!(field instanceof HTMLTextAreaElement) || !field.dataset.key) return;
-    store.write(field.dataset.key, field.value);
+    const cleared = store.write(field.dataset.key, field.value);
     editor.noteTyped(field.dataset.key, field.value);
+    if (cleared) showSynced();
   });
 
   grid.addEventListener('click', (event) => {
