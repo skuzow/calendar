@@ -3,6 +3,7 @@ import {
   clearSiteDataFromAnotherTab,
   dayField,
   deliverClearEvent,
+  deliverRemovalEvent,
   metaLine,
   NOTES_KEY,
   removeNotesFromAnotherTab,
@@ -317,7 +318,7 @@ describe('keeping open tabs in sync', () => {
 
     localStorage.clear();
     typeInto(dayField(december3), '😁');
-    clearSiteDataFromAnotherTab();
+    deliverClearEvent();
     vi.advanceTimersByTime(350);
 
     expect(storedNotes()).toEqual({ '2026-12-03': '😁' });
@@ -338,6 +339,23 @@ describe('keeping open tabs in sync', () => {
 
     expect(storedNotes()).toEqual({ '2026-12-03': 'Dentist' });
     expect(dayField(december3).value).toBe('Dentist');
+    expect(dayField(december9).value).toBe('');
+  });
+
+  it('keeps a Note typed after a second removal when that removal event arrives late', async () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
+    await renderPage(IndexPage);
+
+    localStorage.removeItem(NOTES_KEY);
+    typeInto(dayField(december9), 'Gym');
+    vi.advanceTimersByTime(350);
+    localStorage.removeItem(NOTES_KEY);
+    deliverRemovalEvent();
+    typeInto(dayField(december3), 'Dentist');
+    deliverRemovalEvent();
+    vi.advanceTimersByTime(350);
+
+    expect(storedNotes()).toEqual({ '2026-12-03': 'Dentist' });
     expect(dayField(december9).value).toBe('');
   });
 

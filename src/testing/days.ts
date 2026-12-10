@@ -42,8 +42,7 @@ export const clearSiteDataFromAnotherTab = () => {
   deliverClearEvent();
 };
 
-export const removeNotesFromAnotherTab = () => {
-  localStorage.removeItem(NOTES_KEY);
+export const deliverRemovalEvent = () => {
   window.dispatchEvent(
     new StorageEvent('storage', {
       key: NOTES_KEY,
@@ -51,6 +50,11 @@ export const removeNotesFromAnotherTab = () => {
       storageArea: localStorage
     })
   );
+};
+
+export const removeNotesFromAnotherTab = () => {
+  localStorage.removeItem(NOTES_KEY);
+  deliverRemovalEvent();
 };
 
 export const storedNotes = (): unknown =>
