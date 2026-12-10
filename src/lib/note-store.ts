@@ -16,8 +16,8 @@ export interface NoteStore {
 
 const isBlank = (text: string) => text.trim() === '';
 
-export const sameNote = (shown: string, note: string) =>
-  shown === note || (isBlank(shown) && isBlank(note));
+export const sameNote = (text: string, note: string) =>
+  text === note || (isBlank(text) && isBlank(note));
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);

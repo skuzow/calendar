@@ -9,7 +9,8 @@ import {
 } from '@/lib/month-grid';
 import type { NoteStore } from '@/lib/note-store';
 import { mountDayEditor } from './day-editor';
-import { cloneTemplate, required, showNote } from './dom';
+import { cloneTemplate, required } from './dom';
+import { showNote } from './note-field';
 
 export const SAVED_FLASH_MS = 1600;
 
@@ -75,12 +76,12 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
     ))
       showNote(field, store.note(field.dataset.key!));
     renderCount();
-    editor.synced();
   };
 
   const syncFromStorage = () => {
     store.reload();
     showStoredNotes();
+    editor.synced();
   };
 
   const flashSaved = () => {
@@ -125,6 +126,7 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
 
   store.onSave((saved) => {
     showStoredNotes();
+    editor.showStoredNote();
     if (saved) flashSaved();
   });
 

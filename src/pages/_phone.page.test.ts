@@ -200,6 +200,16 @@ describe('the phone layout', () => {
     expect(document.activeElement).toBe(dayEditor());
   });
 
+  it('keeps focus on a row of the list while a Note saves', async () => {
+    await renderPage(IndexPage);
+
+    typeInto(dayEditor(), 'Dentist');
+    monthNotesRow('Dentist').focus();
+    vi.advanceTimersByTime(350);
+
+    expect(document.activeElement).toBe(monthNotesRow('Dentist'));
+  });
+
   it('does not bring back a Note another tab deleted while the Field had focus', async () => {
     withNotes({ '2026-12-09': 'Dentist' });
     await renderPage(IndexPage);

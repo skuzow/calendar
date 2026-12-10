@@ -10,7 +10,8 @@ import {
 } from '@/lib/month-grid';
 import type { NoteStore } from '@/lib/note-store';
 import { sameMonth } from '@/lib/shown-month';
-import { cloneTemplate, required, showNote } from './dom';
+import { cloneTemplate, required } from './dom';
+import { showNote } from './note-field';
 
 interface DayEditorOptions {
   locale: Locale;
@@ -93,6 +94,10 @@ export const mountDayEditor = ({
     renderList();
   };
 
+  const showStoredNote = () => {
+    if (selected) showNote(field, store.note(selected.key));
+  };
+
   const openingDay = (month: YearMonth) =>
     sameMonth(month, today) ? today.day : 1;
 
@@ -137,8 +142,9 @@ export const mountDayEditor = ({
       if (selected?.key === key) field.value = text;
       noteChanged();
     },
+    showStoredNote,
     synced: () => {
-      if (selected) showNote(field, store.note(selected.key));
+      showStoredNote();
       noteChanged();
     }
   };
