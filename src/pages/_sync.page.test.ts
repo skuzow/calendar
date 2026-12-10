@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  clearSiteDataFromAnotherTab,
   dayField,
   metaLine,
   NOTES_KEY,
@@ -174,5 +175,30 @@ describe('keeping open tabs in sync', () => {
     vi.advanceTimersByTime(350);
 
     expect(storedNotes()).toEqual({ '2026-12-09': 'Gym' });
+  });
+
+  it('does not bring back Notes after another tab clears site data', async () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
+    await renderPage(IndexPage);
+
+    typeInto(dayField(december9), 'Dentist');
+    clearSiteDataFromAnotherTab();
+    vi.advanceTimersByTime(350);
+    window.dispatchEvent(new Event('pagehide'));
+
+    expect(storedNotes()).toBeNull();
+    expect(dayField(december9).value).toBe('');
+  });
+
+  it('does not bring back Notes cleared before any storage event arrives', async () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
+    await renderPage(IndexPage);
+
+    typeInto(dayField(december9), 'Dentist');
+    localStorage.clear();
+    vi.advanceTimersByTime(350);
+    window.dispatchEvent(new Event('pagehide'));
+
+    expect(storedNotes()).toBeNull();
   });
 });

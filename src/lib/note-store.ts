@@ -37,6 +37,14 @@ const readNotes = (storage: Storage | undefined): Notes | undefined => {
   }
 };
 
+const hasStoredNotes = (storage: Storage | undefined) => {
+  try {
+    return storage?.getItem(NOTES_KEY) != null;
+  } catch {
+    return false;
+  }
+};
+
 const writeNotes = (storage: Storage | undefined, notes: Notes) => {
   if (!storage) return false;
   try {
@@ -55,6 +63,19 @@ export const createNoteStore = (
   const editedDays = new Set<string>();
   const listeners: ((saved: boolean) => void)[] = [];
   let pending: ReturnType<typeof setTimeout> | undefined;
+  let notesWereStored = hasStoredNotes(storage);
+
+  const forgetIfCleared = () => {
+    const stored = hasStoredNotes(storage);
+    const cleared = notesWereStored && !stored;
+    notesWereStored = stored;
+    if (!cleared) return false;
+    notes = {};
+    editedDays.clear();
+    clearTimeout(pending);
+    pending = undefined;
+    return true;
+  };
 
   const storedWithEdits = () => {
     const stored = readNotes(storage);
@@ -69,9 +90,13 @@ export const createNoteStore = (
 
   const persist = () => {
     pending = undefined;
+    if (forgetIfCleared()) return;
     notes = storedWithEdits();
     const saved = writeNotes(storage, notes);
-    if (saved) editedDays.clear();
+    if (saved) {
+      editedDays.clear();
+      notesWereStored = true;
+    }
     for (const listener of listeners) listener(saved);
   };
 
@@ -97,7 +122,7 @@ export const createNoteStore = (
       listeners.push(listener);
     },
     reload: () => {
-      notes = storedWithEdits();
+      if (!forgetIfCleared()) notes = storedWithEdits();
     }
   };
 };

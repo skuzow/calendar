@@ -31,6 +31,13 @@ export const pressKey = (target: Element, key: string) => {
   target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 };
 
+export const clearSiteDataFromAnotherTab = () => {
+  localStorage.clear();
+  window.dispatchEvent(
+    new StorageEvent('storage', { key: null, storageArea: localStorage })
+  );
+};
+
 export const storedNotes = (): unknown =>
   JSON.parse(localStorage.getItem(NOTES_KEY) ?? 'null');
 
