@@ -58,21 +58,28 @@
 
 1. [Fork](https://github.com/skuzow/calendar/fork) the repository.
 
-2. Install dependencies:
+2. Clone your fork and enter it:
+
+```bash
+git clone https://github.com/<your-username>/calendar.git
+cd calendar
+```
+
+3. Install dependencies:
 
 ```bash
 # Use the Node version in .nvmrc:
 nvm use
 
-# Install pnpm globally if you don't have it:
-npm install -g pnpm
+# Install or update pnpm globally. pnpm 10 or newer switches
+# to the version pinned in packageManager; older versions do not:
+npm install -g pnpm@latest
 
-# pnpm then switches to the version pinned in packageManager,
-# and install dependencies:
+# Install dependencies:
 pnpm install
 ```
 
-3. Run the development server:
+4. Run the development server:
 
 ```bash
 pnpm dev
