@@ -255,6 +255,52 @@ describe('keeping open tabs in sync', () => {
     expect(metaLine()).toBe('1 note');
   });
 
+  it('keeps only the new text when a cleared Note is edited before the storage event arrives', async () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
+    await renderPage(IndexPage);
+
+    localStorage.clear();
+    typeInto(dayField(december3), 'Yo at 9ga');
+    clearSiteDataFromAnotherTab();
+    vi.advanceTimersByTime(350);
+
+    expect(storedNotes()).toEqual({ '2026-12-03': ' at 9' });
+    expect(dayField(december3).value).toBe(' at 9');
+  });
+
+  it('keeps only the new text when a cleared Note is edited in the Day editor before the storage event arrives', async () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-09': 'Gym' }));
+    await renderPage(IndexPage);
+
+    localStorage.clear();
+    typeInto(dayEditor(), 'Gym at 7');
+    clearSiteDataFromAnotherTab();
+    vi.advanceTimersByTime(350);
+
+    expect(storedNotes()).toEqual({ '2026-12-09': ' at 7' });
+    expect(dayEditor().value).toBe(' at 7');
+  });
+
+  it('does not save Notes typed before a clear that follows another tab removing the Notes', async () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
+    await renderPage(IndexPage);
+
+    localStorage.removeItem(NOTES_KEY);
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: NOTES_KEY,
+        newValue: null,
+        storageArea: localStorage
+      })
+    );
+    typeInto(dayField(december9), 'Dentist');
+    clearSiteDataFromAnotherTab();
+    vi.advanceTimersByTime(350);
+
+    expect(storedNotes()).toBeNull();
+    expect(dayField(december9).value).toBe('');
+  });
+
   it('keeps unsaved Notes when storage cannot be read', async () => {
     localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
     await renderPage(IndexPage);

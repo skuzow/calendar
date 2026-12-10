@@ -20,6 +20,20 @@ const isBlank = (text: string) => text.trim() === '';
 export const sameNote = (text: string, note: string) =>
   text === note || (isBlank(text) && isBlank(note));
 
+const textTypedOver = (before: string, after: string) => {
+  const longest = Math.min(before.length, after.length);
+  let kept = 0;
+  while (kept < longest && before[kept] === after[kept]) kept++;
+  let keptAtEnd = 0;
+  while (
+    keptAtEnd < longest - kept &&
+    before[before.length - 1 - keptAtEnd] ===
+      after[after.length - 1 - keptAtEnd]
+  )
+    keptAtEnd++;
+  return after.slice(kept, after.length - keptAtEnd);
+};
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -119,9 +133,11 @@ export const createNoteStore = (
       return Object.keys(notes).filter((key) => key.startsWith(prefix)).length;
     },
     write: (key, text) => {
+      const shownBeforeClear = notes[key] ?? '';
       const cleared = forgetIfCleared();
-      if (isBlank(text)) delete notes[key];
-      else notes[key] = text;
+      const typed = cleared ? textTypedOver(shownBeforeClear, text) : text;
+      if (isBlank(typed)) delete notes[key];
+      else notes[key] = typed;
       editedDays.add(key);
       clearTimeout(pending);
       pending = setTimeout(persist, delay);

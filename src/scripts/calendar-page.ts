@@ -30,7 +30,8 @@ mountMonthNavigation({
 });
 window.addEventListener('pagehide', store.flush);
 window.addEventListener('storage', (event) => {
-  if (event.key === null) view.syncAfterClear();
+  const notesRemoved = event.key === NOTES_KEY && event.newValue === null;
+  if (event.key === null || notesRemoved) view.syncAfterClear();
   else if (event.key === NOTES_KEY) view.syncFromStorage();
 });
 setUpThemeSwitch();
