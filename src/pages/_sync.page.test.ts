@@ -200,5 +200,7 @@ describe('keeping open tabs in sync', () => {
     window.dispatchEvent(new Event('pagehide'));
 
     expect(storedNotes()).toBeNull();
+    expect(dayField(december3).value).toBe('');
+    expect(metaLine()).toBe('No notes');
   });
 });

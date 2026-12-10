@@ -88,15 +88,19 @@ export const createNoteStore = (
     return stored;
   };
 
-  const persist = () => {
-    pending = undefined;
-    if (forgetIfCleared()) return;
+  const saveEdits = () => {
     notes = storedWithEdits();
     const saved = writeNotes(storage, notes);
     if (saved) {
       editedDays.clear();
       notesWereStored = true;
     }
+    return saved;
+  };
+
+  const persist = () => {
+    pending = undefined;
+    const saved = !forgetIfCleared() && saveEdits();
     for (const listener of listeners) listener(saved);
   };
 

@@ -11,5 +11,5 @@ Calendar is a static Astro site with no backend, no accounts and no sync. Every 
 ## Consequences
 
 - Notes don't follow the person to another browser or device, and clearing site data deletes them. The footer says Notes stay only in this browser.
-- Two tabs share one store. A change in one tab reaches the other through the `storage` event, which never overwrites the Day being edited.
+- Two tabs share one store. A change in one tab reaches the other through the `storage` event, which never overwrites the Day being edited. Clearing site data is the exception: a tab drops its unsaved edits, the Day being edited included, so they can't bring the Notes back.
 - A change to the stored shape needs a new key (`calendar:v2`) and a migration from the old one, because there is no server to migrate.
