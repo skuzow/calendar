@@ -22,3 +22,4 @@ A route per language gives each page its own canonical URL, hreflang alternates 
 - The redirect only works on Vercel. `astro preview` and the tests serve both pages without it.
 - Every visible string comes from a dictionary per locale, so a new locale is a new dictionary, a new route and a new redirect rule.
 - The `lang` cookie is one of the three things the browser holds (ADR-0004).
+- The 404 page is the one page that picks its language in the browser. Vercel serves one static `404.html` for every missing address, so nothing can choose a language before it is sent. The page renders both languages, and its script shows one, in this order: the `/es/` address prefix, the `lang` cookie, then the browser's first language. Without scripts both stay on screen.

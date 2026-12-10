@@ -140,6 +140,15 @@ describe('unknown address with scripts on', () => {
     expect(shownLanguages()).toEqual(['es']);
   });
 
+  it('reads an upper-case /ES/ address as Spanish', async () => {
+    visit('/ES/nope');
+    browserPrefers('en-US');
+
+    await renderPage(NotFoundPage, notFoundPageScript);
+
+    expect(shownLanguages()).toEqual(['es']);
+  });
+
   it.each([['/espresso'], ['/fr/nope']])(
     'shows English on %s with an English browser',
     async (pathname) => {

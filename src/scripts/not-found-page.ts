@@ -1,34 +1,30 @@
-import { rememberLanguage } from './language-cookie';
+import { defaultLocale, locales, type Locale } from '@/i18n';
+import { rememberLanguage, rememberedLanguage } from './language-cookie';
 
-const sections = [
-  ...document.querySelectorAll<HTMLElement>('main section[lang]')
-];
-const sectionIn = (language: string | undefined) =>
-  sections.find((section) => section.lang === language);
+const asLocale = (candidate: string | undefined): Locale | undefined =>
+  locales.find((locale) => locale === candidate?.toLowerCase());
 
 const languageOfAddress = () =>
-  /^\/([a-z]{2})(?:\/|$)/.exec(window.location.pathname)?.[1];
-
-const rememberedLanguage = () =>
-  /(?:^|;\s*)lang=([^;]*)/.exec(document.cookie)?.[1];
+  /^\/([a-z]{2})(?:\/|$)/i.exec(window.location.pathname)?.[1];
 
 const browserLanguage = () => navigator.languages[0]?.split('-')[0];
 
-const shown =
+const shownLanguage =
   [languageOfAddress(), rememberedLanguage(), browserLanguage()]
-    .map(sectionIn)
-    .find(Boolean) ?? sections[0];
+    .map(asLocale)
+    .find(Boolean) ?? defaultLocale;
 
-if (shown) {
-  for (const section of sections) section.hidden = section !== shown;
-  document.documentElement.lang = shown.lang;
-  document.title = shown.dataset.title!;
+const sections = document.querySelectorAll<HTMLElement>('main section[lang]');
+
+for (const section of sections) {
+  const shown = section.lang === shownLanguage;
+  section.hidden = !shown;
+  if (!shown) continue;
+  document.documentElement.lang = shownLanguage;
+  document.title = section.dataset.title!;
   document
-    .querySelector('[data-home]')
-    ?.setAttribute(
-      'href',
-      shown.querySelector('a[data-language]')!.getAttribute('href')!
-    );
+    .querySelector('[data-home-link]')
+    ?.setAttribute('href', section.dataset.home!);
 }
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>(
