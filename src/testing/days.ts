@@ -38,6 +38,17 @@ export const clearSiteDataFromAnotherTab = () => {
   );
 };
 
+export const removeNotesFromAnotherTab = () => {
+  localStorage.removeItem(NOTES_KEY);
+  window.dispatchEvent(
+    new StorageEvent('storage', {
+      key: NOTES_KEY,
+      newValue: null,
+      storageArea: localStorage
+    })
+  );
+};
+
 export const storedNotes = (): unknown =>
   JSON.parse(localStorage.getItem(NOTES_KEY) ?? 'null');
 

@@ -4,6 +4,7 @@ import {
   dayField,
   metaLine,
   NOTES_KEY,
+  removeNotesFromAnotherTab,
   startOn,
   storedNotes,
   typeInto,
@@ -285,14 +286,22 @@ describe('keeping open tabs in sync', () => {
     localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
     await renderPage(IndexPage);
 
+    removeNotesFromAnotherTab();
+    typeInto(dayField(december9), 'Dentist');
+    clearSiteDataFromAnotherTab();
+    vi.advanceTimersByTime(350);
+
+    expect(storedNotes()).toBeNull();
+    expect(dayField(december9).value).toBe('');
+  });
+
+  it('does not save Notes typed after a removal is noticed once a later clear arrives', async () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
+    await renderPage(IndexPage);
+
     localStorage.removeItem(NOTES_KEY);
-    window.dispatchEvent(
-      new StorageEvent('storage', {
-        key: NOTES_KEY,
-        newValue: null,
-        storageArea: localStorage
-      })
-    );
+    typeInto(dayField(december9), 'Gym');
+    removeNotesFromAnotherTab();
     typeInto(dayField(december9), 'Dentist');
     clearSiteDataFromAnotherTab();
     vi.advanceTimersByTime(350);

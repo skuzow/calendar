@@ -21,17 +21,21 @@ export const sameNote = (text: string, note: string) =>
   text === note || (isBlank(text) && isBlank(note));
 
 const textTypedOver = (before: string, after: string) => {
-  const longest = Math.min(before.length, after.length);
-  let kept = 0;
-  while (kept < longest && before[kept] === after[kept]) kept++;
+  const shorterLength = Math.min(before.length, after.length);
+  let keptAtStart = 0;
+  while (
+    keptAtStart < shorterLength &&
+    before[keptAtStart] === after[keptAtStart]
+  )
+    keptAtStart++;
   let keptAtEnd = 0;
   while (
-    keptAtEnd < longest - kept &&
+    keptAtEnd < shorterLength - keptAtStart &&
     before[before.length - 1 - keptAtEnd] ===
       after[after.length - 1 - keptAtEnd]
   )
     keptAtEnd++;
-  return after.slice(kept, after.length - keptAtEnd);
+  return after.slice(keptAtStart, after.length - keptAtEnd);
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
