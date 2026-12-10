@@ -12,6 +12,7 @@ export interface NoteStore {
   flush: () => void;
   onSave: (listener: (saved: boolean) => void) => void;
   reload: () => void;
+  reloadAfterClear: () => void;
 }
 
 const isBlank = (text: string) => text.trim() === '';
@@ -41,7 +42,7 @@ const hasStoredNotes = (storage: Storage | undefined) => {
   try {
     return storage?.getItem(NOTES_KEY) != null;
   } catch {
-    return false;
+    return undefined;
   }
 };
 
@@ -63,17 +64,22 @@ export const createNoteStore = (
   const editedDays = new Set<string>();
   const listeners: ((saved: boolean) => void)[] = [];
   let pending: ReturnType<typeof setTimeout> | undefined;
-  let notesWereStored = hasStoredNotes(storage);
+  let notesWereStored = hasStoredNotes(storage) ?? false;
+
+  const dropEdits = () => {
+    editedDays.clear();
+    clearTimeout(pending);
+    pending = undefined;
+  };
 
   const forgetIfCleared = () => {
     const stored = hasStoredNotes(storage);
+    if (stored === undefined) return false;
     const cleared = notesWereStored && !stored;
     notesWereStored = stored;
     if (!cleared) return false;
     notes = {};
-    editedDays.clear();
-    clearTimeout(pending);
-    pending = undefined;
+    dropEdits();
     return true;
   };
 
@@ -111,6 +117,7 @@ export const createNoteStore = (
       return Object.keys(notes).filter((key) => key.startsWith(prefix)).length;
     },
     write: (key, text) => {
+      forgetIfCleared();
       if (isBlank(text)) delete notes[key];
       else notes[key] = text;
       editedDays.add(key);
@@ -127,6 +134,11 @@ export const createNoteStore = (
     },
     reload: () => {
       if (!forgetIfCleared()) notes = storedWithEdits();
+    },
+    reloadAfterClear: () => {
+      dropEdits();
+      notes = readNotes(storage) ?? {};
+      notesWereStored = hasStoredNotes(storage) ?? notesWereStored;
     }
   };
 };

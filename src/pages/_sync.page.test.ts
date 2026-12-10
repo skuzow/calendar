@@ -203,4 +203,47 @@ describe('keeping open tabs in sync', () => {
     expect(dayField(december3).value).toBe('');
     expect(metaLine()).toBe('No notes');
   });
+
+  it('does not save Notes typed before another tab cleared site data in a tab that saved none', async () => {
+    await renderPage(IndexPage);
+
+    typeInto(dayField(december9), 'Dentist');
+    clearSiteDataFromAnotherTab();
+    vi.advanceTimersByTime(350);
+    window.dispatchEvent(new Event('pagehide'));
+
+    expect(storedNotes()).toBeNull();
+    expect(dayField(december9).value).toBe('');
+  });
+
+  it('keeps a Note typed after site data is cleared', async () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
+    await renderPage(IndexPage);
+
+    typeInto(dayField(december9), 'Dentist');
+    localStorage.clear();
+    typeInto(dayField(december3), 'Gym');
+    vi.advanceTimersByTime(350);
+
+    expect(storedNotes()).toEqual({ '2026-12-03': 'Gym' });
+    expect(dayField(december9).value).toBe('');
+  });
+
+  it('keeps unsaved Notes when storage cannot be read', async () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
+    await renderPage(IndexPage);
+    const getItem = vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
+      throw new DOMException('Storage is blocked', 'SecurityError');
+    });
+
+    typeInto(dayField(december9), 'Dentist');
+    vi.advanceTimersByTime(350);
+    getItem.mockRestore();
+
+    expect(storedNotes()).toEqual({
+      '2026-12-03': 'Yoga',
+      '2026-12-09': 'Dentist'
+    });
+    expect(metaLine()).toBe('2 notes Saved');
+  });
 });

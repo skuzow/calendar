@@ -78,8 +78,9 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
     renderCount();
   };
 
-  const syncFromStorage = () => {
-    store.reload();
+  const syncFromStorage = ({ cleared = false } = {}) => {
+    if (cleared) store.reloadAfterClear();
+    else store.reload();
     showStoredNotes();
     editor.synced();
   };
