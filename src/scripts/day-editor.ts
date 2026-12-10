@@ -139,8 +139,8 @@ export const mountDayEditor = ({
     },
     typingKey: () =>
       document.activeElement === field ? selected?.key : undefined,
-    synced: (keptKey: string | undefined) => {
-      if (selected?.key !== keptKey) renderField();
+    synced: (unchangedFocusedKey: string | undefined) => {
+      if (selected?.key !== unchangedFocusedKey) renderField();
       noteChanged();
     }
   };

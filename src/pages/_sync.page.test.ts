@@ -129,6 +129,17 @@ describe('keeping open tabs in sync', () => {
     expect(document.activeElement).toBe(dayField(december9));
   });
 
+  it('shows the newer Note over saved typing in a Day that keeps focus', async () => {
+    await renderPage(IndexPage);
+
+    typeInto(dayField(december9), 'Dentist 10');
+    vi.advanceTimersByTime(350);
+    writeFromAnotherTab({ '2026-12-09': 'Gym' });
+
+    expect(dayField(december9).value).toBe('Gym');
+    expect(document.activeElement).toBe(dayField(december9));
+  });
+
   it('does not bring back a Note another tab deleted while its Day had focus', async () => {
     localStorage.setItem(
       NOTES_KEY,

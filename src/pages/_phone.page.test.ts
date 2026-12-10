@@ -169,13 +169,12 @@ describe('the phone layout', () => {
     expect(monthNotesRows()).toEqual(['03 Thu Yoga', '09 Wed Dentist 10:00']);
   });
 
-  it('shows the newer Note in the Day for wider screens once the Field loses focus', async () => {
+  it('shows the newer Note in the Field with focus and in the Day for wider screens', async () => {
     withNotes({ '2026-12-09': 'Dentist' });
     await renderPage(IndexPage);
 
     dayEditor().focus();
     writeFromAnotherTab({ '2026-12-09': 'Gym' });
-    dayEditor().blur();
 
     expect(dayEditor().value).toBe('Gym');
     expect(
