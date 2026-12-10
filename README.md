@@ -80,14 +80,6 @@ pnpm dev
 
 Open up [http://localhost:4321](http://localhost:4321) and make your changes ⚡️.
 
-`pnpm build` writes the static site to `dist/`.
-
-4. Check your changes before opening a pull request:
-
-```bash
-pnpm typecheck && pnpm lint && pnpm format && pnpm test
-```
-
 ## 💫 Contributors
 
 [![Contributors](https://contrib.rocks/image?repo=skuzow/calendar&max=500&columns=20)](https://github.com/skuzow/calendar/graphs/contributors)
