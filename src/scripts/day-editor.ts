@@ -106,18 +106,21 @@ export const mountDayEditor = ({
     noteChanged();
   };
 
+  const copyIntoGrid = (key: string) => {
+    const dayInGrid = gridField(key);
+    if (dayInGrid) dayInGrid.value = field.value;
+  };
+
   field.addEventListener('input', () => {
     if (!selected) return;
     store.write(selected.key, field.value);
-    const desktopField = gridField(selected.key);
-    if (desktopField) desktopField.value = field.value;
+    copyIntoGrid(selected.key);
     noteChanged();
   });
 
   field.addEventListener('blur', () => {
     renderField();
-    const desktopField = selected && gridField(selected.key);
-    if (desktopField) desktopField.value = field.value;
+    if (selected) copyIntoGrid(selected.key);
   });
 
   list.addEventListener('click', (event) => {
