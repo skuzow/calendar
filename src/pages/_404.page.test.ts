@@ -1,8 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { renderPage } from '@/testing/page';
 import NotFoundPage from './404.astro';
 
 const noClientScript = async () => undefined;
+
+const notFoundPageScript = () => import('@/scripts/not-found-page');
+
+beforeEach(() => {
+  document.cookie = 'lang=; Max-Age=0; Path=/';
+});
+
+const follow = (link: HTMLAnchorElement) => {
+  document.addEventListener('click', (event) => event.preventDefault(), {
+    once: true
+  });
+  link.click();
+};
 
 const section = (lang: string) =>
   document.querySelector<HTMLElement>(`main [lang="${lang}"]`)!;
@@ -39,5 +52,17 @@ describe('unknown address', () => {
       document.querySelector('meta[name="robots"]')?.getAttribute('content')
     ).toBe('noindex');
     expect(document.querySelector('link[rel="canonical"]')).toBeNull();
+  });
+
+  it('remembers the language of the link followed back', async () => {
+    await renderPage(NotFoundPage, notFoundPageScript);
+
+    follow(backLink('es'));
+    expect(document.cookie).toContain('lang=es');
+    expect(backLink('es').getAttribute('href')).toBe('/es/');
+
+    follow(backLink('en'));
+    expect(document.cookie).toContain('lang=en');
+    expect(backLink('en').getAttribute('href')).toBe('/');
   });
 });

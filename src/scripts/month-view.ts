@@ -78,7 +78,7 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
 
   const syncFromStorage = () => {
     const typing = focusedKey();
-    store.reload(typing);
+    store.reload();
     for (const field of grid.querySelectorAll<HTMLTextAreaElement>(
       'textarea[data-key]'
     ))
@@ -122,9 +122,9 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
       event.target.blur();
   });
 
-  store.onSave(() => {
+  store.onSave((saved) => {
     renderCount();
-    flashSaved();
+    if (saved) flashSaved();
   });
 
   return { show, shown: () => shown, syncFromStorage };

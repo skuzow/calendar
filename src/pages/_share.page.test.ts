@@ -128,4 +128,42 @@ describe('sharing the Month Image', () => {
     ]);
     await vi.waitFor(() => expect(toastText()).toContain('Image downloaded'));
   });
+
+  it('says when the Month Image cannot be made and lets the person try again', async () => {
+    drawing.drawMonthImage.mockRejectedValueOnce(new Error('No canvas'));
+    await renderPage(EnglishPage);
+
+    button('Share').click();
+    await vi.waitFor(() =>
+      expect(toastText()).toContain('Couldn’t make the image. Try again.')
+    );
+    expect(shareSheet().getAttribute('data-state')).toBe('closed');
+
+    button('Share').click();
+    await previewShown();
+  });
+
+  it('offers only the image drawn for the latest opening', async () => {
+    const saved = downloads();
+    const draws: ((blob: Blob) => void)[] = [];
+    drawing.drawMonthImage.mockImplementation(
+      () => new Promise<Blob>((resolve) => draws.push(resolve))
+    );
+    await renderPage(EnglishPage);
+
+    button('Share').click();
+    button('Close').click();
+    button('Share').click();
+    draws[0]!(new Blob(['old'], { type: 'image/png' }));
+    await Promise.resolve();
+    button('Download').click();
+
+    expect(saved).toEqual([]);
+    expect(preview().hasAttribute('src')).toBe(false);
+
+    draws[1]!(new Blob(['new'], { type: 'image/png' }));
+    await previewShown();
+    button('Download').click();
+    expect(saved).toHaveLength(1);
+  });
 });

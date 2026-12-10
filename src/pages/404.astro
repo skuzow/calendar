@@ -35,6 +35,7 @@ const notFoundTitles = locales.map(
           <p class="text-charcoal mt-6 text-base">{local.noPageHere}</p>
           <a
             href={languages[locale].home}
+            data-language={locale}
             class="text-charcoal shadow-ring-hair hover:bg-card focus-visible:outline-ink mt-8 inline-flex h-8 items-center rounded-md px-3 text-sm no-underline transition-[color,background-color,box-shadow] duration-150 hover:shadow-[0_0_0_1px_var(--ash)] focus-visible:outline-2 focus-visible:outline-offset-2 max-sm:h-11"
           >
             {local.backToCalendar}
@@ -43,4 +44,7 @@ const notFoundTitles = locales.map(
       );
     })}
   </main>
+  <script>
+    import '@/scripts/not-found-page';
+  </script>
 </Layout>

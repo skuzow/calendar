@@ -188,6 +188,18 @@ describe('tool directives', () => {
     ).toEqual([]);
   });
 
+  it('rejects a directive without a reason in an Astro template', async () => {
+    expect(
+      await lint(
+        'src/components/Fixture.astro',
+        '<!-- eslint-disable -->\n<p>42</p>\n'
+      )
+    ).toContainEqual({
+      ruleId: 'calendar/directive-reason',
+      message: expect.stringContaining('Give this directive its reason')
+    });
+  });
+
   it('rejects a directive that suppresses nothing', async () => {
     expect(
       await lint(

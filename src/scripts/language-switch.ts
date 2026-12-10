@@ -1,12 +1,8 @@
-const oneYearInSeconds = 60 * 60 * 24 * 365;
+import { rememberLanguage } from './language-cookie';
 
 const withShownMonth = (home: string) => {
   const month = new URLSearchParams(window.location.search).get('month');
   return month ? `${home}?${new URLSearchParams({ month })}` : home;
-};
-
-const rememberLanguage = (language: string) => {
-  document.cookie = `lang=${language}; Max-Age=${oneYearInSeconds}; Path=/; SameSite=Lax`;
 };
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>(
@@ -24,4 +20,5 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>(
 
   link.addEventListener('click', follow);
   link.addEventListener('auxclick', follow);
+  link.addEventListener('contextmenu', pointAtShownMonth);
 }

@@ -70,19 +70,36 @@ export const setUpShareSheet = ({
     showButtonAs(download, sharing ? 'outline' : 'default');
   };
 
+  let opening = 0;
+
+  const draw = async (month: YearMonth) => {
+    try {
+      return await drawMonthImage({
+        month,
+        notes: store.note,
+        locale,
+        color: tokenOnScreen
+      });
+    } catch {
+      return undefined;
+    }
+  };
+
   const prepare = async (month: YearMonth) => {
+    const thisOpening = ++opening;
     const name = monthName(locale, month.month);
     title.textContent = t.shareMonth(name, month.year);
     if (image) URL.revokeObjectURL(image.url);
     image = undefined;
     preview.removeAttribute('src');
     preview.alt = '';
-    const blob = await drawMonthImage({
-      month,
-      notes: store.note,
-      locale,
-      color: tokenOnScreen
-    });
+    const blob = await draw(month);
+    if (thisOpening !== opening) return;
+    if (!blob) {
+      sheet.close();
+      toast(t.imageFailed);
+      return;
+    }
     image = {
       blob,
       url: URL.createObjectURL(blob),

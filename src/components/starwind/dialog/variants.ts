@@ -12,7 +12,7 @@ export const dialogBackdrop = tv({
 export const dialogContent = tv({
   base: [
     'fixed inset-x-0 top-auto bottom-0 z-50 m-0 w-full max-w-none sm:inset-x-auto sm:top-[50%] sm:bottom-auto sm:left-[50%] sm:w-[calc(100%-48px)] sm:max-w-[900px] sm:translate-x-[-50%] sm:translate-y-[-50%]',
-    'bg-surface text-ink shadow-ring overflow-hidden rounded-t-md p-0 sm:rounded-md',
+    'bg-surface text-ink shadow-ring max-h-dvh overflow-y-auto overscroll-contain rounded-t-md p-0 sm:max-h-[calc(100dvh-48px)] sm:rounded-md',
     'data-starting-style:!animate-none data-starting-style:opacity-0',
     'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fill-mode-forwards transition-[translate,scale,opacity] duration-200',
     'fade-in zoom-in-95 slide-in-from-bottom-2',

@@ -48,6 +48,10 @@ const inField = (target: EventTarget | null) =>
     'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="listbox"]'
   ) !== null;
 
+const dialogOpen = () =>
+  document.querySelector('[data-slot="dialog-content"][data-state="open"]') !==
+  null;
+
 export const mountMonthNavigation = ({
   today,
   shownAtStart,
@@ -89,7 +93,12 @@ export const mountMonthNavigation = ({
   todayButton.root.addEventListener('click', moveToToday);
 
   document.addEventListener('keydown', (event) => {
-    if (event.defaultPrevented || withModifier(event) || inField(event.target))
+    if (
+      event.defaultPrevented ||
+      withModifier(event) ||
+      inField(event.target) ||
+      dialogOpen()
+    )
       return;
     const step = keySteps[event.key];
     if (step !== undefined) moveTo(addMonths(shown, step));

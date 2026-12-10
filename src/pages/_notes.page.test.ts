@@ -120,6 +120,26 @@ describe('writing Notes on Days', () => {
     expect(metaLine()).toBe('2 notes');
   });
 
+  it('does not flash Saved when the browser blocks storage', async () => {
+    const storage = Object.getOwnPropertyDescriptor(window, 'localStorage');
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get: () => {
+        throw new DOMException('Storage is blocked', 'SecurityError');
+      }
+    });
+    try {
+      await renderPage(IndexPage);
+      typeInto(dayField(december9), 'Dentist');
+      vi.advanceTimersByTime(350);
+
+      expect(metaLine()).toBe('1 note');
+    } finally {
+      if (storage) Object.defineProperty(window, 'localStorage', storage);
+      else Reflect.deleteProperty(window, 'localStorage');
+    }
+  });
+
   it('counts no notes once the only Note is cleared', async () => {
     localStorage.setItem(
       NOTES_KEY,

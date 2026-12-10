@@ -22,6 +22,7 @@ const shownAfterAnAction: (keyof Dictionary)[] = [
   'imageDownloaded',
   'imageCopied',
   'imageShared',
+  'imageFailed',
   'shareFailed',
   'copyFailed'
 ];
@@ -124,6 +125,21 @@ describe('language', () => {
     visitAt('/?month=2028-11');
 
     expect(followedHref(languageLink('Español'))).toBe('/es/?month=2028-11');
+  });
+
+  it('points at the month on screen before a context menu opens', async () => {
+    visitAt('/?month=2027-03');
+    await renderPage(EnglishPage);
+    visitAt('/?month=2028-11');
+
+    languageLink('Español').dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true })
+    );
+
+    expect(languageLink('Español').getAttribute('href')).toBe(
+      '/es/?month=2028-11'
+    );
+    expect(document.cookie).not.toContain('lang=');
   });
 
   it('links to the bare page when no month is in the address', async () => {

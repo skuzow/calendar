@@ -68,17 +68,20 @@ const noCommentsRule = {
   })
 };
 
+const reportMissingReason = (context, comment) => {
+  if (needsReason(comment) && !/\s--\s+\S/.test(comment.value))
+    context.report({ loc: comment.loc, message: DIRECTIVE_REASON_MESSAGE });
+};
+
 const directiveReasonRule = {
   meta: { type: 'problem', schema: [] },
-  create: (context) =>
-    onEveryLanguage(() => {
+  create: (context) => ({
+    ...onEveryLanguage(() => {
       for (const comment of allComments(context.sourceCode))
-        if (needsReason(comment) && !/\s--\s+\S/.test(comment.value))
-          context.report({
-            loc: comment.loc,
-            message: DIRECTIVE_REASON_MESSAGE
-          });
-    })
+        reportMissingReason(context, comment);
+    }),
+    AstroHTMLComment: (node) => reportMissingReason(context, htmlComment(node))
+  })
 };
 
 const noStyleBlocksRule = {

@@ -3,6 +3,10 @@ import { dayField, pressKey, startOn } from '@/testing/days';
 import { renderPage } from '@/testing/page';
 import Page from './index.astro';
 
+vi.mock('@/scripts/draw-month-image', () => ({
+  drawMonthImage: async () => new Blob(['png'], { type: 'image/png' })
+}));
+
 const shownMonth = () =>
   ['[data-month-name]', '[data-year]']
     .map((part) => document.querySelector(part)!.textContent!.trim())
@@ -219,6 +223,21 @@ describe('moving between months from the keyboard', () => {
 
     expect(shownMonth()).toBe('december 2026');
     expect(addressMonth()).toBeNull();
+  });
+
+  it('leaves the month alone while the Share sheet is open', async () => {
+    await openOn('/');
+    button('Share').click();
+    const download = button('Download');
+    download.focus();
+
+    for (const key of ['ArrowLeft', 'ArrowRight', 't']) pressKey(download, key);
+    pressKey(document.body, 'ArrowRight');
+    expect(shownMonth()).toBe('december 2026');
+
+    button('Close').click();
+    pressKey(document.body, 'ArrowRight');
+    expect(shownMonth()).toBe('january 2027');
   });
 
   it('ignores the keys when pressed with a modifier', async () => {

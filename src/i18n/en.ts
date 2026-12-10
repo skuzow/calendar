@@ -30,6 +30,7 @@ export const en = {
   shareFile: 'Share…',
   imageCopied: 'Image copied',
   imageShared: 'Image shared',
+  imageFailed: 'Couldn’t make the image. Try again.',
   shareFailed: 'Couldn’t share. Try downloading it.',
   copyFailed: 'This browser can’t copy images. Download it instead.',
   dayChoice: (fullDate: string, year: number, noted: boolean) =>

@@ -10,8 +10,8 @@ export interface NoteStore {
   countIn: (month: YearMonth) => number;
   write: (key: string, text: string) => void;
   flush: () => void;
-  onSave: (listener: () => void) => void;
-  reload: (keep?: string) => void;
+  onSave: (listener: (saved: boolean) => void) => void;
+  reload: () => void;
 }
 
 const isBlank = (text: string) => text.trim() === '';
@@ -34,22 +34,40 @@ const readNotes = (storage: Storage | undefined): Notes => {
   }
 };
 
+const writeNotes = (storage: Storage | undefined, notes: Notes) => {
+  if (!storage) return false;
+  try {
+    storage.setItem(NOTES_KEY, JSON.stringify(notes));
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export const createNoteStore = (
   storage: Storage | undefined,
   delay = SAVE_DELAY_MS
 ): NoteStore => {
   let notes = readNotes(storage);
-  const listeners: (() => void)[] = [];
+  const editedDays = new Set<string>();
+  const listeners: ((saved: boolean) => void)[] = [];
   let pending: ReturnType<typeof setTimeout> | undefined;
+
+  const withEdits = (stored: Notes) => {
+    for (const key of editedDays) {
+      const text = notes[key];
+      if (text === undefined) delete stored[key];
+      else stored[key] = text;
+    }
+    return stored;
+  };
 
   const persist = () => {
     pending = undefined;
-    try {
-      storage?.setItem(NOTES_KEY, JSON.stringify(notes));
-    } catch {
-      return;
-    }
-    for (const listener of listeners) listener();
+    notes = withEdits(readNotes(storage));
+    const saved = writeNotes(storage, notes);
+    if (saved) editedDays.clear();
+    for (const listener of listeners) listener(saved);
   };
 
   return {
@@ -61,6 +79,7 @@ export const createNoteStore = (
     write: (key, text) => {
       if (isBlank(text)) delete notes[key];
       else notes[key] = text;
+      editedDays.add(key);
       clearTimeout(pending);
       pending = setTimeout(persist, delay);
     },
@@ -72,12 +91,8 @@ export const createNoteStore = (
     onSave: (listener) => {
       listeners.push(listener);
     },
-    reload: (keep) => {
-      const typed = keep === undefined ? undefined : notes[keep];
-      notes = readNotes(storage);
-      if (keep === undefined) return;
-      if (typed === undefined) delete notes[keep];
-      else notes[keep] = typed;
+    reload: () => {
+      notes = withEdits(readNotes(storage));
     }
   };
 };

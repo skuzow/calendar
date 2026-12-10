@@ -33,6 +33,7 @@ export const es: Dictionary = {
   shareFile: 'Compartir…',
   imageCopied: 'Imagen copiada',
   imageShared: 'Imagen compartida',
+  imageFailed: 'No se pudo crear la imagen. Inténtalo de nuevo.',
   shareFailed: 'No se pudo compartir. Prueba a descargarla.',
   copyFailed: 'El navegador no deja copiar imágenes. Descárgala.',
   dayChoice: (fullDate: string, year: number, noted: boolean) =>

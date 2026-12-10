@@ -52,4 +52,66 @@ describe('keeping open tabs in sync', () => {
       '2026-12-09': 'Dentist 10'
     });
   });
+
+  it('saves over a Day with focus only once its text is edited', async () => {
+    localStorage.setItem(
+      NOTES_KEY,
+      JSON.stringify({ '2026-12-09': 'Dentist' })
+    );
+    await renderPage(IndexPage);
+
+    dayField(december9).focus();
+    writeFromAnotherTab({ '2026-12-09': 'Gym' });
+    typeInto(dayField(december3), 'Yoga');
+    dayField(december9).focus();
+    vi.advanceTimersByTime(350);
+
+    expect(storedNotes()).toEqual({
+      '2026-12-03': 'Yoga',
+      '2026-12-09': 'Gym'
+    });
+  });
+
+  it('keeps an unsaved Note after focus moves on', async () => {
+    await renderPage(IndexPage);
+
+    typeInto(dayField(december9), 'Dentist');
+    dayField(december9).blur();
+    writeFromAnotherTab({ '2026-12-03': 'Yoga' });
+
+    expect(dayField(december9).value).toBe('Dentist');
+    vi.advanceTimersByTime(350);
+    expect(storedNotes()).toEqual({
+      '2026-12-03': 'Yoga',
+      '2026-12-09': 'Dentist'
+    });
+  });
+
+  it('keeps a deletion that is not saved yet', async () => {
+    localStorage.setItem(
+      NOTES_KEY,
+      JSON.stringify({ '2026-12-09': 'Dentist' })
+    );
+    await renderPage(IndexPage);
+
+    typeInto(dayField(december9), '');
+    dayField(december9).blur();
+    writeFromAnotherTab({ '2026-12-03': 'Yoga', '2026-12-09': 'Dentist' });
+    vi.advanceTimersByTime(350);
+
+    expect(storedNotes()).toEqual({ '2026-12-03': 'Yoga' });
+  });
+
+  it('saves against Notes another tab wrote before the storage event arrives', async () => {
+    await renderPage(IndexPage);
+
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
+    typeInto(dayField(december9), 'Dentist');
+    vi.advanceTimersByTime(350);
+
+    expect(storedNotes()).toEqual({
+      '2026-12-03': 'Yoga',
+      '2026-12-09': 'Dentist'
+    });
+  });
 });
