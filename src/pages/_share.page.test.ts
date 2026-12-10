@@ -155,7 +155,7 @@ describe('sharing the Month Image', () => {
     button('Close').click();
     button('Share').click();
     draws[0]!(new Blob(['old'], { type: 'image/png' }));
-    await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(0);
     button('Download').click();
 
     expect(saved).toEqual([]);

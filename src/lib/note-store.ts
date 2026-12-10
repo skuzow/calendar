@@ -86,7 +86,7 @@ export const createNoteStore = (
       pending = setTimeout(persist, delay);
     },
     flush: () => {
-      if (pending === undefined) return;
+      if (editedDays.size === 0) return;
       clearTimeout(pending);
       persist();
     },

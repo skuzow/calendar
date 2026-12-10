@@ -140,6 +140,23 @@ describe('writing Notes on Days', () => {
     }
   });
 
+  it('saves a Note that failed to save when the page is left', async () => {
+    await renderPage(IndexPage);
+    const setItem = vi
+      .spyOn(localStorage, 'setItem')
+      .mockImplementationOnce(() => {
+        throw new DOMException('Storage is full', 'QuotaExceededError');
+      });
+    typeInto(dayField(december9), 'Dentist');
+    vi.advanceTimersByTime(350);
+    setItem.mockRestore();
+    expect(storedNotes()).toBeNull();
+
+    window.dispatchEvent(new Event('pagehide'));
+
+    expect(storedNotes()).toEqual({ '2026-12-09': 'Dentist' });
+  });
+
   it('keeps every Note when the stored Notes turn unreadable before a save', async () => {
     localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
     await renderPage(IndexPage);

@@ -169,6 +169,22 @@ describe('the phone layout', () => {
     expect(monthNotesRows()).toEqual(['03 Thu Yoga', '09 Wed Dentist 10:00']);
   });
 
+  it('shows the newer Note in the Day for wider screens once the Field loses focus', async () => {
+    withNotes({ '2026-12-09': 'Dentist' });
+    await renderPage(IndexPage);
+
+    dayEditor().focus();
+    writeFromAnotherTab({ '2026-12-09': 'Gym' });
+    dayEditor().blur();
+
+    expect(dayEditor().value).toBe('Gym');
+    expect(
+      document.querySelector<HTMLTextAreaElement>(
+        'textarea[data-key="2026-12-09"]'
+      )!.value
+    ).toBe('Gym');
+  });
+
   it('follows the Shown Month with the selection, the Field and the list', async () => {
     withNotes({ '2026-12-24': 'Trip', '2027-01-15': 'Ski' });
     await renderPage(IndexPage);

@@ -114,7 +114,11 @@ export const mountDayEditor = ({
     noteChanged();
   });
 
-  field.addEventListener('blur', renderField);
+  field.addEventListener('blur', () => {
+    renderField();
+    const desktopField = selected && gridField(selected.key);
+    if (desktopField) desktopField.value = field.value;
+  });
 
   list.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
