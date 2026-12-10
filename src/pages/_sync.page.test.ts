@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   clearSiteDataFromAnotherTab,
   dayField,
+  deliverClearEvent,
   metaLine,
   NOTES_KEY,
   removeNotesFromAnotherTab,
@@ -307,6 +308,36 @@ describe('keeping open tabs in sync', () => {
     vi.advanceTimersByTime(350);
 
     expect(storedNotes()).toBeNull();
+    expect(dayField(december9).value).toBe('');
+  });
+
+  it('keeps a whole emoji typed over a cleared emoji Note before the storage event arrives', async () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': '😀' }));
+    await renderPage(IndexPage);
+
+    localStorage.clear();
+    typeInto(dayField(december3), '😁');
+    clearSiteDataFromAnotherTab();
+    vi.advanceTimersByTime(350);
+
+    expect(storedNotes()).toEqual({ '2026-12-03': '😁' });
+  });
+
+  it('keeps a Note typed after a second clear when that clear event arrives late', async () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ '2026-12-03': 'Yoga' }));
+    await renderPage(IndexPage);
+
+    localStorage.clear();
+    typeInto(dayField(december9), 'Gym');
+    vi.advanceTimersByTime(350);
+    localStorage.clear();
+    deliverClearEvent();
+    typeInto(dayField(december3), 'Dentist');
+    deliverClearEvent();
+    vi.advanceTimersByTime(350);
+
+    expect(storedNotes()).toEqual({ '2026-12-03': 'Dentist' });
+    expect(dayField(december3).value).toBe('Dentist');
     expect(dayField(december9).value).toBe('');
   });
 

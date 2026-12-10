@@ -31,11 +31,15 @@ export const pressKey = (target: Element, key: string) => {
   target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 };
 
-export const clearSiteDataFromAnotherTab = () => {
-  localStorage.clear();
+export const deliverClearEvent = () => {
   window.dispatchEvent(
     new StorageEvent('storage', { key: null, storageArea: localStorage })
   );
+};
+
+export const clearSiteDataFromAnotherTab = () => {
+  localStorage.clear();
+  deliverClearEvent();
 };
 
 export const removeNotesFromAnotherTab = () => {

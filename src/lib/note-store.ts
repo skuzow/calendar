@@ -20,7 +20,9 @@ const isBlank = (text: string) => text.trim() === '';
 export const sameNote = (text: string, note: string) =>
   text === note || (isBlank(text) && isBlank(note));
 
-const textTypedOver = (before: string, after: string) => {
+const textTypedOver = (shownText: string, typedText: string) => {
+  const before = Array.from(shownText);
+  const after = Array.from(typedText);
   const shorterLength = Math.min(before.length, after.length);
   let keptAtStart = 0;
   while (
@@ -35,7 +37,7 @@ const textTypedOver = (before: string, after: string) => {
       after[after.length - 1 - keptAtEnd]
   )
     keptAtEnd++;
-  return after.slice(keptAtStart, after.length - keptAtEnd);
+  return after.slice(keptAtStart, after.length - keptAtEnd).join('');
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -83,7 +85,7 @@ export const createNoteStore = (
   const listeners: ((saved: boolean) => void)[] = [];
   let pending: ReturnType<typeof setTimeout> | undefined;
   let notesWereStored = hasStoredNotes(storage) ?? false;
-  let clearNoticed = false;
+  let clearsAwaitingEvent = 0;
 
   const dropEdits = () => {
     editedDays.clear();
@@ -99,7 +101,7 @@ export const createNoteStore = (
     if (!cleared) return false;
     notes = {};
     dropEdits();
-    clearNoticed = true;
+    clearsAwaitingEvent++;
     return true;
   };
 
@@ -159,14 +161,13 @@ export const createNoteStore = (
       if (!forgetIfCleared()) notes = storedWithEdits();
     },
     reloadAfterClear: () => {
-      const stored = hasStoredNotes(storage);
-      if (stored === undefined) return;
-      if (!clearNoticed) {
+      if (hasStoredNotes(storage) === undefined) return;
+      forgetIfCleared();
+      if (clearsAwaitingEvent > 0) clearsAwaitingEvent--;
+      else {
         notes = {};
         dropEdits();
       }
-      clearNoticed = false;
-      notesWereStored = stored;
       notes = storedWithEdits();
     }
   };
