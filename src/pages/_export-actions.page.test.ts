@@ -5,6 +5,7 @@ import { atPhoneWidth } from '@/testing/phone';
 import {
   abortError,
   closeToast,
+  preview,
   primaryAction,
   sheetAction,
   exportSheet,
@@ -179,6 +180,34 @@ describe('copying the Month Image', () => {
     const [[item]] = write.mock.calls[0]!;
     expect(Object.keys(item!.items)).toEqual(['image/png']);
     expect(await item!.items['image/png']!.text()).toBe('png');
+  });
+
+  it('leaves an Export sheet opened again open when an earlier Copy finishes', async () => {
+    const writes: (() => void)[] = [];
+    stubImageClipboard(
+      () => new Promise<void>((resolve) => writes.push(resolve))
+    );
+    await openExportSheet();
+    sheetAction('Copy').click();
+    exportSheet()
+      .querySelector<HTMLButtonElement>('[data-sw-dialog-close]')!
+      .click();
+    document.querySelector<HTMLButtonElement>('[data-export]')!.click();
+    await previewShown();
+
+    writes[0]!();
+
+    await vi.waitFor(() =>
+      expect(shownToasts()).toEqual([
+        {
+          title: 'Image copied',
+          description: 'Paste it anywhere.',
+          role: 'status'
+        }
+      ])
+    );
+    expect(sheetState()).toBe('open');
+    expect(preview().getAttribute('src')).toMatch(/^blob:/);
   });
 
   it('suggests downloading when the browser refuses to copy the image', async () => {
