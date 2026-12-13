@@ -111,6 +111,7 @@ describe('sharing through the device share menu', () => {
     sheetAction('Share').click();
 
     await vi.waitFor(() => expect(toastText()).toContain('Image shared'));
+    expect(shareSheet().getAttribute('data-state')).toBe('open');
     const [{ files }] = share.mock.calls[0]!;
     expect(files?.map(({ name, type }) => ({ name, type }))).toEqual([
       { name: 'calendar-2026-12.png', type: 'image/png' }
@@ -128,6 +129,7 @@ describe('sharing through the device share menu', () => {
 
     expect(share).toHaveBeenCalledOnce();
     expect(toastText()).toBe('');
+    expect(shareSheet().getAttribute('data-state')).toBe('open');
   });
 
   it('suggests downloading when sharing fails', async () => {
@@ -141,17 +143,19 @@ describe('sharing through the device share menu', () => {
     await vi.waitFor(() =>
       expect(toastText()).toContain('Couldn’t share. Try downloading it.')
     );
+    expect(shareSheet().getAttribute('data-state')).toBe('open');
   });
 });
 
 describe('copying the Month Image', () => {
-  it('writes the PNG to the clipboard and says it was copied', async () => {
+  it('writes the PNG to the clipboard, closes the share sheet and says it was copied', async () => {
     const write = stubImageClipboard();
     await openShareSheet();
 
     sheetAction('Copy').click();
 
     await vi.waitFor(() => expect(toastText()).toContain('Image copied'));
+    expect(shareSheet().getAttribute('data-state')).toBe('closed');
     const [[item]] = write.mock.calls[0]!;
     expect(Object.keys(item!.items)).toEqual(['image/png']);
     expect(await item!.items['image/png']!.text()).toBe('png');
@@ -170,6 +174,7 @@ describe('copying the Month Image', () => {
         'This browser can’t copy images. Download it instead.'
       )
     );
+    expect(shareSheet().getAttribute('data-state')).toBe('open');
   });
 });
 

@@ -126,9 +126,18 @@ export const setUpShareSheet = ({
     void prepare({ year, month });
   });
 
+  const handOver = () => {
+    const handed = image;
+    image = undefined;
+    return handed;
+  };
+
   download.addEventListener('click', () => {
-    if (!image) return;
-    saveFile(image);
+    const downloaded = handOver();
+    if (!downloaded) return;
+    saveFile(downloaded);
+    sheet.close();
+    setTimeout(() => URL.revokeObjectURL(downloaded.url));
     toast(t.imageDownloaded);
   });
 
@@ -138,6 +147,7 @@ export const setUpShareSheet = ({
       await navigator.clipboard.write([
         new ClipboardItem({ 'image/png': image.blob })
       ]);
+      sheet.close();
       toast(t.imageCopied);
     } catch {
       toast(t.copyFailed);
