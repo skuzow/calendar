@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { footerStamp, renderPage } from '@/testing/page';
+import { footerBrand, footerStamp, renderPage } from '@/testing/page';
 import IndexPage from './index.astro';
 
 const requestedUrls = () =>
@@ -25,7 +25,7 @@ describe('calendar page', () => {
       (link) => link.textContent?.trim() === 'Calendar'
     );
 
-    expect(document.querySelector('footer')?.textContent).toContain('Calendar');
+    expect(footerBrand()).toBe('Calendar');
     expect(linksNamedCalendar).toHaveLength(1);
     expect(
       document.querySelector('footer')?.contains(linksNamedCalendar[0]!)
