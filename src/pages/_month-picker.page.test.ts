@@ -3,6 +3,7 @@ import { startOn } from '@/testing/days';
 import { renderPage } from '@/testing/page';
 import {
   atPhoneWidth,
+  dayEditor,
   dayEditorLabel,
   monthTitleButton,
   phoneControls,
@@ -367,6 +368,20 @@ describe('closing the month panel', () => {
     expect(monthPanel().hidden).toBe(true);
     expect(document.activeElement).toBe(monthTitleButton());
     expect(shownMonth()).toBe('december 2026');
+  });
+
+  it('closes the panel on Esc from the Day editor and puts focus on the title', async () => {
+    await renderPage(IndexPage);
+    monthTitleButton().click();
+    dayEditor().focus();
+
+    dayEditor().dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+    );
+
+    expect(expanded()).toBe('false');
+    expect(monthPanel().hidden).toBe(true);
+    expect(document.activeElement).toBe(monthTitleButton());
   });
 
   it('stays open after a tap outside the panel', async () => {

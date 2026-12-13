@@ -5,10 +5,10 @@ import {
   type CalendarDate,
   type YearMonth
 } from '@/lib/month-grid';
-import { dictionaryFor, type Locale } from '@/i18n';
-import { monthName } from '@/i18n/dates';
+import type { Locale } from '@/i18n';
 import { addMonths, sameMonth, yearChoices } from '@/lib/shown-month';
 import { required } from './dom';
+import { mountMonthPicker } from './month-picker';
 
 interface MonthNavigationOptions {
   locale: Locale;
@@ -58,88 +58,6 @@ const dialogOpen = () =>
   document.querySelector('[data-slot="dialog-content"][data-state="open"]') !==
   null;
 
-const mountMonthPicker = (
-  locale: Locale,
-  today: CalendarDate,
-  choose: (month: YearMonth) => void
-) => {
-  const t = dictionaryFor(locale);
-  const toggle = required<HTMLButtonElement>('[data-month-picker-toggle]');
-  const panel = required<HTMLElement>('[data-month-picker]');
-  const browsedYear = required<HTMLElement>('[data-browsed-year]', panel);
-  const choices = [
-    ...panel.querySelectorAll<HTMLButtonElement>('[data-month-choice]')
-  ];
-  const steps = [
-    ...panel.querySelectorAll<HTMLButtonElement>('[data-year-step]')
-  ].map((step) => ({
-    button: createButton(step),
-    by: Number(step.dataset.yearStep)
-  }));
-  let shown: YearMonth = today;
-  let year = today.year;
-
-  const browse = (browsed: number) => {
-    year = browsed;
-    browsedYear.textContent = String(year);
-    const years = yearChoices(today.year, shown.year);
-    for (const { button, by } of steps)
-      button.setDisabled(!years.includes(year + by));
-    for (const choice of choices) {
-      const month = Number(choice.dataset.monthChoice);
-      choice.setAttribute(
-        'aria-label',
-        t.monthChoice(monthName(locale, month), year)
-      );
-      choice.setAttribute(
-        'aria-pressed',
-        String(sameMonth({ year, month }, shown))
-      );
-      required<HTMLElement>('[data-todays-month]', choice).hidden = !sameMonth(
-        { year, month },
-        today
-      );
-    }
-  };
-
-  const setOpen = (open: boolean) => {
-    if (open) browse(shown.year);
-    toggle.setAttribute('aria-expanded', String(open));
-    panel.hidden = !open;
-  };
-
-  const showShown = (month: YearMonth) => {
-    shown = month;
-    browse(month.year);
-  };
-
-  toggle.addEventListener('click', () =>
-    setOpen(toggle.getAttribute('aria-expanded') !== 'true')
-  );
-  for (const { button, by } of steps)
-    button.root.addEventListener('click', () => browse(year + by));
-  for (const choice of choices)
-    choice.addEventListener('click', () => {
-      setOpen(false);
-      choose({ year, month: Number(choice.dataset.monthChoice) });
-    });
-
-  document.addEventListener('keydown', (event) => {
-    if (
-      event.key !== 'Escape' ||
-      panel.hidden ||
-      event.defaultPrevented ||
-      inField(event.target) ||
-      dialogOpen()
-    )
-      return;
-    setOpen(false);
-    toggle.focus();
-  });
-
-  return { showShown, close: () => setOpen(false) };
-};
-
 export const mountMonthNavigation = ({
   locale,
   today,
@@ -155,7 +73,12 @@ export const mountMonthNavigation = ({
   const monthSelect = createSelect(required('[data-month-select]'));
   const yearSelect = createSelect(required('[data-year-select]'));
   let shown = shownAtStart;
-  const picker = mountMonthPicker(locale, today, (month) => moveTo(month, 1));
+  const picker = mountMonthPicker({
+    locale,
+    today,
+    shown: () => shown,
+    choose: (month) => moveTo(month, 1)
+  });
 
   const display = (month: YearMonth, dayToSelect?: number) => {
     shown = month;
@@ -164,7 +87,6 @@ export const mountMonthNavigation = ({
     listYears(yearList, yearChoices(today.year, month.year));
     monthSelect.setValue(String(month.month), { emit: false });
     yearSelect.setValue(String(month.year), { emit: false });
-    picker.showShown(month);
   };
 
   const moveTo = (month: YearMonth, dayToSelect?: number) => {
@@ -185,13 +107,12 @@ export const mountMonthNavigation = ({
   todayButton.root.addEventListener('click', moveToToday);
 
   document.addEventListener('keydown', (event) => {
-    if (
-      event.defaultPrevented ||
-      withModifier(event) ||
-      inField(event.target) ||
-      dialogOpen()
-    )
+    if (event.defaultPrevented || dialogOpen()) return;
+    if (event.key === 'Escape') {
+      picker.dismiss();
       return;
+    }
+    if (withModifier(event) || inField(event.target)) return;
     const step = keySteps[event.key];
     if (step !== undefined) moveTo(addMonths(shown, step));
     else if (event.key.toLowerCase() === 't') moveToToday();
