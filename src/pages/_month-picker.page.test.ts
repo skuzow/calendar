@@ -14,7 +14,7 @@ import SpanishPage from './es/index.astro';
 
 const shownMonth = () =>
   ['[data-month-name]', '[data-year]']
-    .map((part) => document.querySelector(part)!.textContent!.trim())
+    .map((part) => monthTitleButton().querySelector(part)!.textContent!.trim())
     .join(' ');
 
 const monthPanel = () => {
