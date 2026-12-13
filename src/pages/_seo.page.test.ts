@@ -19,7 +19,7 @@ const alternates = () =>
 const iconLinks = () =>
   [
     ...document.querySelectorAll(
-      'link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="mask-icon"]'
+      'link[rel~="icon" i], link[rel~="apple-touch-icon" i], link[rel~="mask-icon" i]'
     )
   ].map((link) => ({
     rel: link.getAttribute('rel'),
