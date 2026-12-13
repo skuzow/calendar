@@ -5,11 +5,11 @@ import { atDesktopWidth, atPhoneWidth } from '@/testing/phone';
 import {
   preview,
   previewShown,
-  shareSheet,
+  exportSheet,
   sheetState,
   shownToasts,
   toastsAboveSheet
-} from '@/testing/share';
+} from '@/testing/export';
 import EnglishPage from './index.astro';
 import SpanishPage from './es/index.astro';
 
@@ -51,16 +51,16 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('sharing the Month Image', () => {
-  it('opens the share sheet with a preview of the Shown Month', async () => {
+describe('exporting the Month Image', () => {
+  it('opens the Export sheet with a preview of the Shown Month', async () => {
     await renderPage(EnglishPage);
 
-    button('Share').click();
+    button('Export').click();
     await previewShown();
 
     expect(sheetState()).toBe('open');
-    expect(shareSheet().textContent).toContain('Share december 2026');
-    expect(shareSheet().textContent).toContain('PNG 1920 × 1080');
+    expect(exportSheet().textContent).toContain('Export december 2026');
+    expect(exportSheet().textContent).toContain('PNG 1920 × 1080');
     expect(preview().alt).toBe('Image of december 2026 with its notes');
   });
 
@@ -68,7 +68,7 @@ describe('sharing the Month Image', () => {
     await renderPage(EnglishPage);
     typeInto(dayField('Note for Wednesday, december 9, 2026'), 'Dentist');
 
-    button('Share').click();
+    button('Export').click();
     await previewShown();
 
     const [input] = drawing.drawMonthImage.mock.calls.at(-1) as unknown as [
@@ -83,7 +83,7 @@ describe('sharing the Month Image', () => {
     await renderPage(SpanishPage);
     document.documentElement.style.setProperty('--paper', '#0a0a0a');
 
-    button('Compartir').click();
+    button('Exportar').click();
     await previewShown();
     window.history.replaceState(null, '', '/');
 
@@ -92,30 +92,30 @@ describe('sharing the Month Image', () => {
     ];
     expect(input.locale).toBe('es');
     expect(input.color('paper')).toBe('#0a0a0a');
-    expect(shareSheet().textContent).toContain('Compartir diciembre 2026');
+    expect(exportSheet().textContent).toContain('Exportar diciembre 2026');
   });
 
-  it('shares the Shown Month named in the address', async () => {
+  it('exports the Shown Month named in the address', async () => {
     const saved = downloads();
     window.history.replaceState(null, '', '/?month=2027-03');
     await renderPage(EnglishPage);
 
-    button('Share').click();
+    button('Export').click();
     await previewShown();
     button('Download').click();
     window.history.replaceState(null, '', '/');
 
-    expect(shareSheet().textContent).toContain('Share march 2027');
+    expect(exportSheet().textContent).toContain('Export march 2027');
     expect(drawing.drawMonthImage).toHaveBeenLastCalledWith(
       expect.objectContaining({ month: { year: 2027, month: 3 } })
     );
     expect(saved.map(({ name }) => name)).toEqual(['calendar-2027-03.png']);
   });
 
-  it('downloads calendar-YYYY-MM.png, closes the share sheet and says so', async () => {
+  it('downloads calendar-YYYY-MM.png, closes the Export sheet and says so', async () => {
     const saved = downloads();
     await renderPage(EnglishPage);
-    button('Share').click();
+    button('Export').click();
     await previewShown();
     const url = preview().getAttribute('src');
 
@@ -138,7 +138,7 @@ describe('sharing the Month Image', () => {
     downloads();
     const revoke = vi.spyOn(URL, 'revokeObjectURL');
     await renderPage(EnglishPage);
-    button('Share').click();
+    button('Export').click();
     await previewShown();
     const url = preview().getAttribute('src');
     vi.useFakeTimers();
@@ -154,7 +154,7 @@ describe('sharing the Month Image', () => {
     drawing.drawMonthImage.mockRejectedValueOnce(new Error('No canvas'));
     await renderPage(EnglishPage);
 
-    button('Share').click();
+    button('Export').click();
     await vi.waitFor(() =>
       expect(shownToasts()).toEqual([
         {
@@ -166,17 +166,17 @@ describe('sharing the Month Image', () => {
     );
     expect(sheetState()).toBe('closed');
 
-    button('Share').click();
+    button('Export').click();
     await previewShown();
   });
 
-  it('keeps a toast already showing above the share sheet when it opens, and back on the page once it closes', async () => {
+  it('keeps a toast already showing above the Export sheet when it opens, and back on the page once it closes', async () => {
     drawing.drawMonthImage.mockRejectedValueOnce(new Error('No canvas'));
     await renderPage(EnglishPage);
-    button('Share').click();
+    button('Export').click();
     await vi.waitFor(() => expect(shownToasts()).toHaveLength(1));
 
-    button('Share').click();
+    button('Export').click();
     await previewShown();
     expect(toastsAboveSheet()).toBe(true);
 
@@ -185,10 +185,10 @@ describe('sharing the Month Image', () => {
     expect(shownToasts()).toHaveLength(1);
   });
 
-  it('lets go of the Month Image once the Share sheet is closed', async () => {
+  it('lets go of the Month Image once the Export sheet is closed', async () => {
     const revoke = vi.spyOn(URL, 'revokeObjectURL');
     await renderPage(EnglishPage);
-    button('Share').click();
+    button('Export').click();
     await previewShown();
     const url = preview().getAttribute('src');
 
@@ -206,9 +206,9 @@ describe('sharing the Month Image', () => {
     );
     await renderPage(EnglishPage);
 
-    button('Share').click();
+    button('Export').click();
     button('Close').click();
-    button('Share').click();
+    button('Export').click();
     draws[0]!(new Blob(['old'], { type: 'image/png' }));
     await vi.advanceTimersByTimeAsync(0);
     button('Download').click();
@@ -222,7 +222,7 @@ describe('sharing the Month Image', () => {
     expect(saved).toHaveLength(1);
   });
 
-  it('drops the image of a Share sheet closed before it was drawn', async () => {
+  it('drops the image of a Export sheet closed before it was drawn', async () => {
     const draws: [(blob: Blob) => void, (error: Error) => void][] = [];
     drawing.drawMonthImage.mockImplementation(
       () =>
@@ -230,10 +230,10 @@ describe('sharing the Month Image', () => {
     );
     await renderPage(EnglishPage);
 
-    button('Share').click();
+    button('Export').click();
     button('Close').click();
     draws[0]![0](new Blob(['old'], { type: 'image/png' }));
-    button('Share').click();
+    button('Export').click();
     button('Close').click();
     draws[1]![1](new Error('No canvas'));
     await vi.advanceTimersByTimeAsync(0);
@@ -250,12 +250,12 @@ describe('the toast after a Download on a phone', () => {
   });
 
   const downloadAtPhoneWidth = async (
-    shareName: string,
+    exportName: string,
     downloadName: string
   ) => {
     downloads();
     atPhoneWidth();
-    button(shareName).click();
+    button(exportName).click();
     await previewShown();
     button(downloadName).click();
   };
@@ -263,7 +263,7 @@ describe('the toast after a Download on a phone', () => {
   it('says where the image went instead of its file name', async () => {
     await renderPage(EnglishPage);
 
-    await downloadAtPhoneWidth('Share', 'Download');
+    await downloadAtPhoneWidth('Export', 'Download');
 
     await vi.waitFor(() =>
       expect(shownToasts()).toEqual([
@@ -280,7 +280,7 @@ describe('the toast after a Download on a phone', () => {
     window.history.replaceState(null, '', '/es/');
     await renderPage(SpanishPage);
 
-    await downloadAtPhoneWidth('Compartir', 'Descargar');
+    await downloadAtPhoneWidth('Exportar', 'Descargar');
 
     await vi.waitFor(() =>
       expect(shownToasts()).toEqual([

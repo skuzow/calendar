@@ -21,8 +21,8 @@ export const es: Dictionary = {
     return `${count} notas`;
   },
   saved: 'Guardado',
-  share: 'Compartir',
-  shareMonth: (month: string, year: number) => `Compartir ${month} ${year}`,
+  export: 'Exportar',
+  exportMonth: (month: string, year: number) => `Exportar ${month} ${year}`,
   monthImage: (month: string, year: number) =>
     `Imagen de ${month} ${year} con sus notas`,
   imageFormat: 'PNG 1920 × 1080',

@@ -7,7 +7,7 @@ import {
   closeToast,
   primaryAction,
   sheetAction,
-  shareSheet,
+  exportSheet,
   sheetState,
   shownToasts,
   previewShown,
@@ -17,7 +17,7 @@ import {
   visibleActions,
   withoutFileSharing,
   withoutImageClipboard
-} from '@/testing/share';
+} from '@/testing/export';
 import SpanishPage from './es/index.astro';
 import EnglishPage from './index.astro';
 
@@ -27,9 +27,9 @@ const drawing = vi.hoisted(() => ({
 
 vi.mock('@/scripts/draw-month-image', () => drawing);
 
-const openShareSheet = async (page = EnglishPage) => {
+const openExportSheet = async (page = EnglishPage) => {
   await renderPage(page);
-  document.querySelector<HTMLButtonElement>('[data-share]')!.click();
+  document.querySelector<HTMLButtonElement>('[data-export]')!.click();
   await previewShown();
 };
 
@@ -44,11 +44,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('share sheet actions follow what the browser can do', () => {
+describe('Export sheet actions follow what the browser can do', () => {
   it('offers Copy, Download and Share with Share primary when it can share files and copy images', async () => {
     stubFileSharing(true);
     stubImageClipboard();
-    await openShareSheet();
+    await openExportSheet();
 
     expect(visibleActions()).toEqual(['Copy', 'Download', 'Share']);
     expect(primaryAction()).toEqual(['Share']);
@@ -57,7 +57,7 @@ describe('share sheet actions follow what the browser can do', () => {
   it('offers Copiar, Descargar and Compartir with Compartir primary on the Spanish page', async () => {
     stubFileSharing(true);
     stubImageClipboard();
-    await openShareSheet(SpanishPage);
+    await openExportSheet(SpanishPage);
 
     expect(visibleActions()).toEqual(['Copiar', 'Descargar', 'Compartir']);
     expect(primaryAction()).toEqual(['Compartir']);
@@ -66,7 +66,7 @@ describe('share sheet actions follow what the browser can do', () => {
   it('hides Share and makes Download primary when it cannot share files', async () => {
     stubFileSharing(false);
     stubImageClipboard();
-    await openShareSheet();
+    await openExportSheet();
 
     expect(visibleActions()).toEqual(['Copy', 'Download']);
     expect(primaryAction()).toEqual(['Download']);
@@ -75,7 +75,7 @@ describe('share sheet actions follow what the browser can do', () => {
   it('hides Share when the browser has no share menu at all', async () => {
     withoutFileSharing();
     stubImageClipboard();
-    await openShareSheet();
+    await openExportSheet();
 
     expect(visibleActions()).toEqual(['Copy', 'Download']);
     expect(primaryAction()).toEqual(['Download']);
@@ -84,7 +84,7 @@ describe('share sheet actions follow what the browser can do', () => {
   it('hides Copy when it cannot write images to the clipboard', async () => {
     stubFileSharing(true);
     withoutImageClipboard();
-    await openShareSheet();
+    await openExportSheet();
 
     expect(visibleActions()).toEqual(['Download', 'Share']);
     expect(primaryAction()).toEqual(['Share']);
@@ -93,7 +93,7 @@ describe('share sheet actions follow what the browser can do', () => {
   it('offers only Download, as primary, when it can neither share nor copy', async () => {
     withoutFileSharing();
     withoutImageClipboard();
-    await openShareSheet();
+    await openExportSheet();
 
     expect(visibleActions()).toEqual(['Download']);
     expect(primaryAction()).toEqual(['Download']);
@@ -108,7 +108,7 @@ const settled = async (spy: { mock: { results: { value: unknown }[] } }) => {
 describe('sharing through the device share menu', () => {
   it('hands the Month Image to the share menu and says it was shared', async () => {
     const share = stubFileSharing(true);
-    await openShareSheet();
+    await openExportSheet();
 
     sheetAction('Share').click();
 
@@ -128,7 +128,7 @@ describe('sharing through the device share menu', () => {
     const share = stubFileSharing(true, async () => {
       throw abortError();
     });
-    await openShareSheet();
+    await openExportSheet();
 
     sheetAction('Share').click();
     await settled(share);
@@ -142,7 +142,7 @@ describe('sharing through the device share menu', () => {
     stubFileSharing(true, async () => {
       throw new DOMException('Not allowed', 'NotAllowedError');
     });
-    await openShareSheet();
+    await openExportSheet();
 
     sheetAction('Share').click();
 
@@ -160,9 +160,9 @@ describe('sharing through the device share menu', () => {
 });
 
 describe('copying the Month Image', () => {
-  it('writes the PNG to the clipboard, closes the share sheet and says it was copied', async () => {
+  it('writes the PNG to the clipboard, closes the Export sheet and says it was copied', async () => {
     const write = stubImageClipboard();
-    await openShareSheet();
+    await openExportSheet();
 
     sheetAction('Copy').click();
 
@@ -185,7 +185,7 @@ describe('copying the Month Image', () => {
     stubImageClipboard(async () => {
       throw new DOMException('Not allowed', 'NotAllowedError');
     });
-    await openShareSheet();
+    await openExportSheet();
 
     sheetAction('Copy').click();
 
@@ -203,7 +203,7 @@ describe('copying the Month Image', () => {
 
   it('says it was copied in Spanish on the Spanish page', async () => {
     stubImageClipboard();
-    await openShareSheet(SpanishPage);
+    await openExportSheet(SpanishPage);
 
     sheetAction('Copiar').click();
 
@@ -222,7 +222,7 @@ describe('copying the Month Image', () => {
     stubImageClipboard(async () => {
       throw new DOMException('Not allowed', 'NotAllowedError');
     });
-    await openShareSheet(SpanishPage);
+    await openExportSheet(SpanishPage);
 
     sheetAction('Copiar').click();
 
@@ -241,7 +241,7 @@ describe('copying the Month Image', () => {
 describe('closing a toast', () => {
   it('closes the toast with its Close button', async () => {
     stubImageClipboard();
-    await openShareSheet();
+    await openExportSheet();
     sheetAction('Copy').click();
     await vi.waitFor(() => expect(shownToasts()).toHaveLength(1));
 
@@ -254,7 +254,7 @@ describe('closing a toast', () => {
 
   it('labels the Close button Cerrar on the Spanish page', async () => {
     stubImageClipboard();
-    await openShareSheet(SpanishPage);
+    await openExportSheet(SpanishPage);
     sheetAction('Copiar').click();
     await vi.waitFor(() => expect(shownToasts()).toHaveLength(1));
 
@@ -264,7 +264,7 @@ describe('closing a toast', () => {
   });
 });
 
-describe('the share sheet on a phone', () => {
+describe('the Export sheet on a phone', () => {
   const phoneClasses = (element: Element) =>
     [...element.classList].filter(
       (name) => !name.includes(':') || name.startsWith('max-sm:')
@@ -274,9 +274,9 @@ describe('the share sheet on a phone', () => {
     atPhoneWidth();
     stubFileSharing(true);
     stubImageClipboard();
-    await openShareSheet();
+    await openExportSheet();
 
-    expect(phoneClasses(shareSheet())).toEqual(
+    expect(phoneClasses(exportSheet())).toEqual(
       expect.arrayContaining(['inset-x-0', 'bottom-0', 'w-full'])
     );
     for (const name of ['Copy', 'Download'])

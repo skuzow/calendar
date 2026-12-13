@@ -12,7 +12,7 @@ import {
   shownToasts,
   stubFileSharing,
   stubImageClipboard
-} from '@/testing/share';
+} from '@/testing/export';
 import EnglishPage from '../index.astro';
 import SpanishPage from './index.astro';
 
@@ -80,8 +80,8 @@ const drawing = vi.hoisted(() => ({
 
 vi.mock('@/scripts/draw-month-image', () => drawing);
 
-const openShareSheet = async () => {
-  document.querySelector<HTMLButtonElement>('[data-share]')!.click();
+const openExportSheet = async () => {
+  document.querySelector<HTMLButtonElement>('[data-export]')!.click();
   await previewShown();
 };
 
@@ -160,21 +160,21 @@ describe('language', () => {
 
     drawing.drawMonthImage.mockRejectedValueOnce(new Error('No canvas'));
     await record(() => {
-      document.querySelector<HTMLButtonElement>('[data-share]')!.click();
+      document.querySelector<HTMLButtonElement>('[data-export]')!.click();
     });
     stubImageClipboard(failing);
-    await openShareSheet();
+    await openExportSheet();
     await record(() => sheetAction('Copiar').click());
     stubImageClipboard();
     await record(() => sheetAction('Copiar').click());
     stubFileSharing(true, failing);
-    await openShareSheet();
+    await openExportSheet();
     await record(() => sheetAction('Compartir').click());
     stubFileSharing(true);
     await record(() => sheetAction('Compartir').click());
     await record(() => sheetAction('Descargar').click());
     atPhoneWidth();
-    await openShareSheet();
+    await openExportSheet();
     await record(() => sheetAction('Descargar').click());
 
     expect(shown.sort()).toEqual(toastStrings(es).sort());

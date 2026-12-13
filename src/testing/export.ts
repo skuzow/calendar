@@ -1,12 +1,12 @@
 import { expect, vi } from 'vitest';
 
-export const shareSheet = () =>
+export const exportSheet = () =>
   document.querySelector<HTMLElement>('[data-sw-dialog-content]')!;
 
-export const sheetState = () => shareSheet().getAttribute('data-state');
+export const sheetState = () => exportSheet().getAttribute('data-state');
 
 export const preview = () =>
-  shareSheet().querySelector<HTMLImageElement>('img[data-share-preview]')!;
+  exportSheet().querySelector<HTMLImageElement>('img[data-export-preview]')!;
 
 export const previewShown = () =>
   vi.waitFor(() => expect(preview().getAttribute('src')).toMatch(/^blob:/));
@@ -41,7 +41,7 @@ export const closeToast = (title: string) => {
 };
 
 const sheetActions = () => [
-  ...shareSheet().querySelectorAll<HTMLButtonElement>(
+  ...exportSheet().querySelectorAll<HTMLButtonElement>(
     '[data-slot=dialog-footer] button'
   )
 ];
@@ -66,7 +66,7 @@ export const primaryAction = () =>
 
 export const sheetAction = (name: string) => {
   const found = sheetActions().find((button) => named(button) === name);
-  if (!found) throw new Error(`No share sheet action named "${name}"`);
+  if (!found) throw new Error(`No Export sheet action named "${name}"`);
   return found;
 };
 

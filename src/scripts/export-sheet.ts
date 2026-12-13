@@ -10,13 +10,13 @@ import { showButtonAs } from '@/components/starwind/button/variants';
 import { required } from './dom';
 import { tokenOnScreen } from './theme';
 
-interface ShareSheetOptions {
+interface ExportSheetOptions {
   locale: Locale;
   store: NoteStore;
   shownMonth: () => YearMonth;
 }
 
-interface ShareableImage {
+interface ExportableImage {
   blob: Blob;
   url: string;
   fileName: string;
@@ -52,7 +52,7 @@ const isPhone = () => window.matchMedia(belowTailwindSm).matches;
 export const monthImageFileName = (month: YearMonth) =>
   `calendar-${monthParam(month)}.png`;
 
-const saveFile = ({ url, fileName }: ShareableImage) => {
+const saveFile = ({ url, fileName }: ExportableImage) => {
   const link = document.createElement('a');
   link.href = url;
   link.download = fileName;
@@ -61,17 +61,17 @@ const saveFile = ({ url, fileName }: ShareableImage) => {
   link.remove();
 };
 
-export const setUpShareSheet = ({
+export const setUpExportSheet = ({
   locale,
   store,
   shownMonth
-}: ShareSheetOptions) => {
+}: ExportSheetOptions) => {
   const t = dictionaryFor(locale);
-  const sheet = createDialog(required<HTMLElement>('[data-share-sheet]'));
+  const sheet = createDialog(required<HTMLElement>('[data-export-sheet]'));
   const toasts = required<HTMLElement>('[data-sw-toast-viewport]');
   createToastManager(toasts);
   const sheetContent = required<HTMLElement>(
-    '[data-share-sheet] [data-sw-dialog-content]'
+    '[data-export-sheet] [data-sw-dialog-content]'
   );
   let sheetOpen = false;
   const toastHost = () => (sheetOpen ? sheetContent : document.body);
@@ -82,12 +82,12 @@ export const setUpShareSheet = ({
     toast[kind](title, { description });
   };
 
-  const title = required<HTMLElement>('[data-share-title]');
-  const preview = required<HTMLImageElement>('[data-share-preview]');
-  const copy = required<HTMLElement>('[data-share-copy]');
-  const download = required<HTMLElement>('[data-share-download]');
+  const title = required<HTMLElement>('[data-export-title]');
+  const preview = required<HTMLImageElement>('[data-export-preview]');
+  const copy = required<HTMLElement>('[data-export-copy]');
+  const download = required<HTMLElement>('[data-export-download]');
   const shareFile = required<HTMLElement>('[data-share-file]');
-  let image: ShareableImage | undefined;
+  let image: ExportableImage | undefined;
 
   const offerWhatTheBrowserCanDo = () => {
     const sharing = canShareFiles();
@@ -121,7 +121,7 @@ export const setUpShareSheet = ({
   const prepare = async (month: YearMonth) => {
     const thisDraw = ++latestDraw;
     const name = monthName(locale, month.month);
-    title.textContent = t.shareMonth(name, month.year);
+    title.textContent = t.exportMonth(name, month.year);
     release();
     const blob = await draw(month);
     if (thisDraw !== latestDraw) return;
@@ -148,7 +148,7 @@ export const setUpShareSheet = ({
     release();
   });
 
-  required('[data-share]').addEventListener('click', () => {
+  required('[data-export]').addEventListener('click', () => {
     offerWhatTheBrowserCanDo();
     sheet.open();
     const { year, month } = shownMonth();

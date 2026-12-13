@@ -23,8 +23,8 @@ export const en = {
     return `${count} notes`;
   },
   saved: 'Saved',
-  share: 'Share',
-  shareMonth: (month: string, year: number) => `Share ${month} ${year}`,
+  export: 'Export',
+  exportMonth: (month: string, year: number) => `Export ${month} ${year}`,
   monthImage: (month: string, year: number) =>
     `Image of ${month} ${year} with its notes`,
   imageFormat: 'PNG 1920 × 1080',
