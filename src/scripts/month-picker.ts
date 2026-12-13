@@ -61,17 +61,14 @@ export const mountMonthPicker = ({
     panel.hidden = !open;
   };
 
-  const dismiss = () => {
-    if (!isOpen()) return;
+  const closePanel = (returnFocus: boolean) => {
     setOpen(false);
-    toggle.focus();
+    if (returnFocus) toggle.focus();
   };
 
-  const close = () => {
-    const focusInside = panel.contains(document.activeElement);
-    setOpen(false);
-    if (focusInside) toggle.focus();
-  };
+  const dismiss = () => closePanel(isOpen());
+
+  const close = () => closePanel(panel.contains(document.activeElement));
 
   toggle.addEventListener('click', () => setOpen(!isOpen()));
   for (const { button, by } of yearSteps)
