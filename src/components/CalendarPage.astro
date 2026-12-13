@@ -7,13 +7,14 @@ import MonthNavigation from '@/components/MonthNavigation.astro';
 import MonthPicker from '@/components/MonthPicker.astro';
 import Seo from '@/components/Seo.astro';
 import ShareSheet from '@/components/ShareSheet.astro';
+import ShownMonthLabel from '@/components/ShownMonthLabel.astro';
 import { Button } from '@/components/starwind/button';
 import { Textarea } from '@/components/starwind/textarea';
 import { Toaster } from '@/components/starwind/toast';
 import ThemeSwitch from '@/components/ThemeSwitch.astro';
 import type { Locale } from '@/i18n';
 import { dictionaryFor } from '@/i18n';
-import { fullDate, monthName, weekdayStamps } from '@/i18n/dates';
+import { fullDate, weekdayStamps } from '@/i18n/dates';
 import Layout from '@/layouts/Layout.astro';
 import ChevronDown from '@tabler/icons/outline/chevron-down.svg';
 import Share from '@tabler/icons/outline/share-2.svg';
@@ -48,10 +49,7 @@ const todayKey = dayKey(today);
             class="text-[40px] leading-none font-[450] tracking-[-0.06em] whitespace-nowrap sm:text-[56px]"
           >
             <span class="max-sm:hidden">
-              <span data-month-name>{monthName(locale, today.month)}</span>
-              <span data-year class="text-ash">
-                {today.year}
-              </span>
+              <ShownMonthLabel locale={locale} month={today} />
             </span>
             <button
               type="button"
@@ -60,10 +58,7 @@ const todayKey = dayKey(today);
               aria-controls="month-picker"
               class="group touch-target hover:bg-wash focus-visible:shadow-ring-ink -ml-2 inline-flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 transition-[background-color,box-shadow] duration-150 outline-none sm:hidden"
             >
-              <span data-month-name>{monthName(locale, today.month)}</span>
-              <span data-year class="text-ash">
-                {today.year}
-              </span>
+              <ShownMonthLabel locale={locale} month={today} />
               <ChevronDown
                 stroke-width="1.5"
                 aria-hidden="true"
@@ -103,7 +98,7 @@ const todayKey = dayKey(today);
               </span>
             </span>
           </p>
-          <MonthPicker locale={locale} shown={today} />
+          <MonthPicker locale={locale} shown={today} today={today} />
         </div>
         <MonthNavigation locale={locale} shown={today} />
       </div>

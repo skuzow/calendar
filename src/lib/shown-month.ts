@@ -4,6 +4,11 @@ const monthParamPattern = /^([1-9]\d{3})-(0[1-9]|1[0-2])$/;
 
 export const YEARS_AROUND_TODAY = 10;
 
+export const MONTH_NUMBERS = Array.from(
+  { length: 12 },
+  (_, index) => index + 1
+);
+
 export const parseMonthParam = (
   value: string | null
 ): YearMonth | undefined => {

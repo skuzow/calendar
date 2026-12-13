@@ -5,16 +5,17 @@ import { Button } from '@/components/starwind/button';
 import type { Locale } from '@/i18n';
 import { dictionaryFor } from '@/i18n';
 import { monthName, shortMonthName } from '@/i18n/dates';
-import type { YearMonth } from '@/lib/month-grid';
+import type { CalendarDate, YearMonth } from '@/lib/month-grid';
+import { MONTH_NUMBERS, sameMonth } from '@/lib/shown-month';
 
 interface Props {
   locale: Locale;
   shown: YearMonth;
+  today: CalendarDate;
 }
 
-const { locale, shown } = Astro.props;
+const { locale, shown, today } = Astro.props;
 const t = dictionaryFor(locale);
-const months = Array.from({ length: 12 }, (_, index) => index + 1);
 ---
 
 <div
@@ -53,7 +54,7 @@ const months = Array.from({ length: 12 }, (_, index) => index + 1);
     </Button>
   </div>
   <div class="grid grid-cols-4 gap-1">
-    {months.map((month) => (
+    {MONTH_NUMBERS.map((month) => (
       <button
         type="button"
         data-month-choice={month}
@@ -65,7 +66,7 @@ const months = Array.from({ length: 12 }, (_, index) => index + 1);
         <span
           data-todays-month
           aria-hidden="true"
-          hidden={month !== shown.month}
+          hidden={!sameMonth({ year: shown.year, month }, today)}
           class="absolute bottom-[7px] left-1/2 size-[3px] -translate-x-1/2 rounded-full bg-current"
         />
       </button>

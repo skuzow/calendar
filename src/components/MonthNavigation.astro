@@ -13,7 +13,7 @@ import type { Locale } from '@/i18n';
 import { dictionaryFor } from '@/i18n';
 import { monthName } from '@/i18n/dates';
 import type { YearMonth } from '@/lib/month-grid';
-import { yearChoices } from '@/lib/shown-month';
+import { MONTH_NUMBERS, yearChoices } from '@/lib/shown-month';
 
 interface Props {
   locale: Locale;
@@ -22,7 +22,6 @@ interface Props {
 
 const { locale, shown } = Astro.props;
 const t = dictionaryFor(locale);
-const months = Array.from({ length: 12 }, (_, index) => index + 1);
 const years = yearChoices(shown.year, shown.year);
 ---
 
@@ -59,7 +58,7 @@ const years = yearChoices(shown.year, shown.year);
         <SelectValue>{monthName(locale, shown.month)}</SelectValue>
       </SelectTrigger>
       <SelectContent aria-label={t.month}>
-        {months.map((month) => (
+        {MONTH_NUMBERS.map((month) => (
           <SelectItem value={String(month)}>
             {monthName(locale, month)}
           </SelectItem>
