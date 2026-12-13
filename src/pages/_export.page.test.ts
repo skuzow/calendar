@@ -222,7 +222,7 @@ describe('exporting the Month Image', () => {
     expect(saved).toHaveLength(1);
   });
 
-  it('drops the image of a Export sheet closed before it was drawn', async () => {
+  it('drops the image of an Export sheet closed before it was drawn', async () => {
     const draws: [(blob: Blob) => void, (error: Error) => void][] = [];
     drawing.drawMonthImage.mockImplementation(
       () =>

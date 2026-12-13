@@ -1,6 +1,6 @@
 # Calendar
 
-A monthly calendar written in place, like a paper wall calendar, and shared as an image. Everything stays in the person's own browser.
+A monthly calendar written in place, like a paper wall calendar, and exported as an image. Everything stays in the person's own browser.
 
 ## Language
 
