@@ -60,7 +60,7 @@ const t = dictionaryFor(locale);
         data-month-choice={month}
         aria-label={t.monthChoice(monthName(locale, month), shown.year)}
         aria-pressed={month === shown.month}
-        class="touch-target text-charcoal hover:bg-wash hover:text-ink aria-pressed:bg-ink aria-pressed:text-on-ink focus-visible:shadow-ring-ink relative h-11 rounded-md transition-[color,background-color,box-shadow] duration-150 outline-none"
+        class="touch-target text-charcoal hover:bg-wash hover:text-ink aria-pressed:bg-ink aria-pressed:text-on-ink focus-visible:shadow-ring-ink relative h-11 rounded-md text-sm leading-none transition-[color,background-color,box-shadow] duration-150 outline-none"
       >
         {shortMonthName(locale, month)}
         <span

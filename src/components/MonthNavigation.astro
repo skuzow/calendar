@@ -29,7 +29,13 @@ const years = yearChoices(shown.year, shown.year);
   data-month-navigation
   class="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-between"
 >
-  <Button variant="outline" size="sm" class="touch-target" data-today disabled>
+  <Button
+    variant="outline"
+    size="sm"
+    class="touch-target max-sm:px-4"
+    data-today
+    disabled
+  >
     {t.today}
   </Button>
   <div class="flex gap-0.5">
