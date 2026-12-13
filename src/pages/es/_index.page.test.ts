@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { en, type Dictionary } from '@/i18n/en';
 import { es } from '@/i18n/es';
 import { dayField, metaLine, startOn, typeInto } from '@/testing/days';
-import { renderPage } from '@/testing/page';
+import { footerStamp, renderPage } from '@/testing/page';
 import EnglishPage from '../index.astro';
 import SpanishPage from './index.astro';
 
@@ -85,7 +85,14 @@ describe('language', () => {
 
     expect(document.documentElement.lang).toBe('en');
     for (const text of visibleStrings(en)) expect(pageText()).toContain(text);
-    expect(pageText()).not.toContain(es.footer);
+    expect(pageText()).not.toContain(es.storedInBrowser);
+  });
+
+  it('stamps the footer in Spanish on /es/', async () => {
+    visitAt('/es/');
+    await renderPage(SpanishPage);
+
+    expect(footerStamp()).toBe('Se guarda en este navegador');
   });
 
   it('marks the language on screen as the current one', async () => {

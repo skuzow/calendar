@@ -8,7 +8,7 @@ export const es: Dictionary = {
   ogImageAlt: 'Calendar. Escribe en cada día. Comparte el mes como imagen.',
   home: 'Calendar',
   monthGrid: 'Mes',
-  footer: 'Las notas solo se guardan en este navegador.',
+  storedInBrowser: 'Se guarda en este navegador',
   language: 'Idioma',
   theme: 'Tema',
   lightTheme: 'Tema claro',

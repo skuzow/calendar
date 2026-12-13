@@ -6,7 +6,7 @@ export const en = {
   ogImageAlt: 'Calendar. Write in each day. Share the month as an image.',
   home: 'Calendar',
   monthGrid: 'Month',
-  footer: 'Notes stay only in this browser.',
+  storedInBrowser: 'Stored in this browser',
   language: 'Language',
   theme: 'Theme',
   lightTheme: 'Light theme',

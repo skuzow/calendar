@@ -1,0 +1,26 @@
+---
+import Mark from '@/components/Mark.astro';
+import type { Locale } from '@/i18n';
+import { dictionaryFor, languages } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+  linksHome?: boolean;
+}
+
+const { locale, linksHome = false } = Astro.props;
+const t = dictionaryFor(locale);
+const Tag = linksHome ? 'a' : 'span';
+---
+
+<Tag
+  href={linksHome ? languages[locale].home : undefined}
+  data-brand
+  class:list={[
+    'text-ink flex items-center gap-2.5 font-medium',
+    linksHome && 'touch-target mr-auto no-underline'
+  ]}
+>
+  <Mark />
+  {t.home}
+</Tag>

@@ -45,5 +45,10 @@ export const renderPage = async (
   await clientScript();
 };
 
-export const footerText = () =>
-  document.querySelector('footer')?.textContent?.trim() ?? '';
+export const footerStamp = () =>
+  document
+    .querySelector('footer [data-stored-in-browser]')
+    ?.textContent?.trim() ?? '';
+
+export const footerBrand = () =>
+  document.querySelector('footer [data-brand]')?.textContent?.trim() ?? '';

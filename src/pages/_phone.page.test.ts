@@ -12,6 +12,7 @@ import {
   atPhoneWidth,
   dayButton,
   dayButtons,
+  isSwitchSegment,
   dayEditor,
   dayEditorLabel,
   daysWithDot,
@@ -275,16 +276,31 @@ describe('the phone layout', () => {
     expect(dayEditorLabel()).toBe('Wednesday, december 9');
   });
 
-  it('gives every control a 44px touch target', async () => {
+  it('gives every control outside the switches a 44px touch target', async () => {
     await renderPage(IndexPage);
 
-    const controls = phoneControls();
+    const controls = phoneControls().filter(
+      (control) => !isSwitchSegment(control)
+    );
     expect(controls.length).toBeGreaterThan(31);
     expect(
       controls
         .filter((control) => !control.classList.contains('touch-target'))
         .map((control) => control.outerHTML.slice(0, 80))
     ).toEqual([]);
+  });
+
+  it('keeps the desktop look on the language and theme switches, with a 44px touch height', async () => {
+    await renderPage(IndexPage);
+
+    const segments = phoneControls().filter(isSwitchSegment);
+    expect(segments).toHaveLength(4);
+    expect(
+      segments.map((segment) => ({
+        touchTarget: segment.classList.contains('touch-target'),
+        touchHeight: segment.classList.contains('touch-height')
+      }))
+    ).toEqual(Array(4).fill({ touchTarget: false, touchHeight: true }));
   });
 
   it('sets the Field text at 16px so iOS does not zoom', async () => {

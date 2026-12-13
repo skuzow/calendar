@@ -197,6 +197,27 @@
   }
 }
 
+/* why: a plain class gives Sonar (css:S8776) a scoping root for the ::before, which @utility does not */
+@layer utilities {
+  .touch-height {
+    @variant max-sm {
+      position: relative;
+    }
+  }
+
+  .touch-height::before {
+    @variant max-sm {
+      content: '';
+      position: absolute;
+      /* why: half of the switches' gap-0.5, so neighbouring tap areas meet without overlapping */
+      inset-inline: calc(var(--spacing) * -0.25);
+      top: 50%;
+      height: --spacing(11);
+      translate: 0 -50%;
+    }
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-outline;
