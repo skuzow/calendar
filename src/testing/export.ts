@@ -11,6 +11,11 @@ export const preview = () =>
 export const previewShown = () =>
   vi.waitFor(() => expect(preview().getAttribute('src')).toMatch(/^blob:/));
 
+export const closeExportSheet = () =>
+  exportSheet()
+    .querySelector<HTMLButtonElement>('[data-sw-dialog-close]')!
+    .click();
+
 export const toastsAboveSheet = () =>
   document
     .querySelector('[data-sw-toast-viewport]')

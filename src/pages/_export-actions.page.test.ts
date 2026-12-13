@@ -5,7 +5,7 @@ import { atPhoneWidth } from '@/testing/phone';
 import {
   abortError,
   closeToast,
-  preview,
+  closeExportSheet,
   primaryAction,
   sheetAction,
   exportSheet,
@@ -28,10 +28,14 @@ const drawing = vi.hoisted(() => ({
 
 vi.mock('@/scripts/draw-month-image', () => drawing);
 
-const openExportSheet = async (page = EnglishPage) => {
-  await renderPage(page);
+const reopenExportSheet = async () => {
   document.querySelector<HTMLButtonElement>('[data-export]')!.click();
   await previewShown();
+};
+
+const openExportSheet = async (page = EnglishPage) => {
+  await renderPage(page);
+  await reopenExportSheet();
 };
 
 beforeEach(() => {
@@ -182,18 +186,15 @@ describe('copying the Month Image', () => {
     expect(await item!.items['image/png']!.text()).toBe('png');
   });
 
-  it('leaves an Export sheet opened again open when an earlier Copy finishes', async () => {
+  it('keeps a reopened Export sheet open when an earlier Copy finishes', async () => {
     const writes: (() => void)[] = [];
     stubImageClipboard(
       () => new Promise<void>((resolve) => writes.push(resolve))
     );
     await openExportSheet();
     sheetAction('Copy').click();
-    exportSheet()
-      .querySelector<HTMLButtonElement>('[data-sw-dialog-close]')!
-      .click();
-    document.querySelector<HTMLButtonElement>('[data-export]')!.click();
-    await previewShown();
+    closeExportSheet();
+    await reopenExportSheet();
 
     writes[0]!();
 
@@ -207,7 +208,7 @@ describe('copying the Month Image', () => {
       ])
     );
     expect(sheetState()).toBe('open');
-    expect(preview().getAttribute('src')).toMatch(/^blob:/);
+    await previewShown();
   });
 
   it('suggests downloading when the browser refuses to copy the image', async () => {

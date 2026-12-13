@@ -176,13 +176,13 @@ export const setUpExportSheet = ({
   });
 
   copy.addEventListener('click', async () => {
-    const copied = image;
-    if (!copied) return;
+    const copying = image;
+    if (!copying) return;
     try {
       await navigator.clipboard.write([
-        new ClipboardItem({ 'image/png': copied.blob })
+        new ClipboardItem({ 'image/png': copying.blob })
       ]);
-      if (image === copied) sheet.close();
+      if (image === copying) sheet.close();
       show('success', t.imageCopied);
     } catch {
       show('error', t.copyFailed);
