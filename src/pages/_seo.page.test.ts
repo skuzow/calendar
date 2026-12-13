@@ -16,6 +16,18 @@ const alternates = () =>
     )
   );
 
+const iconLinks = () =>
+  [
+    ...document.querySelectorAll(
+      'link[rel="icon"], link[rel="apple-touch-icon"], link[rel="mask-icon"], link[rel="shortcut icon"]'
+    )
+  ].map((link) => ({
+    rel: link.getAttribute('rel'),
+    href: link.getAttribute('href'),
+    type: link.getAttribute('type'),
+    sizes: link.getAttribute('sizes')
+  }));
+
 const pages = [
   {
     locale: 'en',
@@ -76,18 +88,7 @@ describe.each(pages)(
     it('names the ICO, SVG and Apple touch icons in that order', async () => {
       await renderPage(page);
 
-      const iconLinks = [
-        ...document.querySelectorAll(
-          'link[rel="icon"], link[rel="apple-touch-icon"], link[rel="mask-icon"], link[rel="shortcut icon"]'
-        )
-      ].map((link) => ({
-        rel: link.getAttribute('rel'),
-        href: link.getAttribute('href'),
-        type: link.getAttribute('type'),
-        sizes: link.getAttribute('sizes')
-      }));
-
-      expect(iconLinks).toEqual([
+      expect(iconLinks()).toEqual([
         { rel: 'icon', href: '/favicon.ico', type: null, sizes: '32x32' },
         {
           rel: 'icon',
