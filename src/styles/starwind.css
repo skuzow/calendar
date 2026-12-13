@@ -197,7 +197,8 @@
   }
 }
 
-@layer components {
+/* why: a plain class gives Sonar (css:S8776) a scoping root for the ::before, which @utility does not */
+@layer utilities {
   .touch-height {
     @variant max-sm {
       position: relative;
