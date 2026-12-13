@@ -73,10 +73,35 @@ describe.each(pages)(
       expect(metaContent('[name="twitter:card"]')).toBe('summary_large_image');
     });
 
-    it('uses the square mark as favicon', async () => {
+    it('names the ICO, SVG and Apple touch icons in that order', async () => {
       await renderPage(page);
 
-      expect(linkHref('[rel="icon"]')).toBe('/favicon.svg');
+      const iconLinks = [
+        ...document.querySelectorAll(
+          'link[rel="icon"], link[rel="apple-touch-icon"], link[rel="mask-icon"], link[rel="shortcut icon"]'
+        )
+      ].map((link) => ({
+        rel: link.getAttribute('rel'),
+        href: link.getAttribute('href'),
+        type: link.getAttribute('type'),
+        sizes: link.getAttribute('sizes')
+      }));
+
+      expect(iconLinks).toEqual([
+        { rel: 'icon', href: '/favicon.ico', type: null, sizes: '32x32' },
+        {
+          rel: 'icon',
+          href: '/favicon.svg',
+          type: 'image/svg+xml',
+          sizes: null
+        },
+        {
+          rel: 'apple-touch-icon',
+          href: '/apple-touch-icon.png',
+          type: null,
+          sizes: null
+        }
+      ]);
     });
   }
 );
