@@ -197,11 +197,15 @@
   }
 }
 
-@utility touch-height {
-  @variant max-sm {
-    position: relative;
+@layer components {
+  .touch-height {
+    @variant max-sm {
+      position: relative;
+    }
+  }
 
-    &::before {
+  .touch-height::before {
+    @variant max-sm {
       content: '';
       position: absolute;
       /* why: half of the switches' gap-0.5, so neighbouring tap areas meet without overlapping */
