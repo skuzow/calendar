@@ -101,7 +101,20 @@ const mountMonthPicker = (
       choose({ year, month: Number(choice.dataset.monthChoice) });
     });
 
-  return { showShown };
+  document.addEventListener('keydown', (event) => {
+    if (
+      event.key !== 'Escape' ||
+      panel.hidden ||
+      event.defaultPrevented ||
+      inField(event.target) ||
+      dialogOpen()
+    )
+      return;
+    setOpen(false);
+    toggle.focus();
+  });
+
+  return { showShown, close: () => setOpen(false) };
 };
 
 export const mountMonthNavigation = ({
@@ -132,6 +145,7 @@ export const mountMonthNavigation = ({
   };
 
   const moveTo = (month: YearMonth, dayToSelect?: number) => {
+    picker.close();
     display(month, dayToSelect);
     writeAddress(month);
   };

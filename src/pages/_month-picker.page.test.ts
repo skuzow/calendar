@@ -56,6 +56,18 @@ const offeredOnPhone = (name: string) =>
       name
   );
 
+const phoneControl = (name: string) => {
+  const control = phoneControls().find(
+    (candidate) =>
+      (candidate.getAttribute('aria-label') ??
+        candidate.textContent!.trim()) === name
+  );
+  if (!control) throw new Error(`No phone control named "${name}"`);
+  return control;
+};
+
+const todayButton = () => phoneControl('Today');
+
 const expanded = () => monthTitleButton().getAttribute('aria-expanded');
 
 beforeEach(() => {
@@ -174,5 +186,85 @@ describe('the phone month title', () => {
       'dic'
     ]);
     expect(pressedMonths()).toEqual(['diciembre 2026']);
+  });
+});
+
+describe('closing the month panel', () => {
+  it("shows Today's Month and closes the panel on Today", async () => {
+    window.history.replaceState(null, '', '/?month=2026-06');
+    await renderPage(IndexPage);
+    monthTitleButton().click();
+
+    todayButton().click();
+
+    expect(shownMonth()).toBe('december 2026');
+    expect(expanded()).toBe('false');
+    expect(monthPanel().hidden).toBe(true);
+  });
+
+  it.each([
+    ['Previous month', 'november 2026'],
+    ['Next month', 'january 2027']
+  ])(
+    'moves the Shown Month and closes the panel on %s',
+    async (arrow, month) => {
+      await renderPage(IndexPage);
+      monthTitleButton().click();
+
+      phoneControl(arrow).click();
+
+      expect(shownMonth()).toBe(month);
+      expect(expanded()).toBe('false');
+      expect(monthPanel().hidden).toBe(true);
+    }
+  );
+
+  it.each([
+    ['ArrowLeft', 'may 2026'],
+    ['ArrowRight', 'july 2026'],
+    ['t', 'december 2026']
+  ])(
+    'moves the Shown Month and closes the panel on the %s shortcut',
+    async (key, month) => {
+      window.history.replaceState(null, '', '/?month=2026-06');
+      await renderPage(IndexPage);
+      monthTitleButton().click();
+
+      monthTitleButton().dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true })
+      );
+
+      expect(shownMonth()).toBe(month);
+      expect(expanded()).toBe('false');
+      expect(monthPanel().hidden).toBe(true);
+    }
+  );
+
+  it('closes the panel on Esc and puts focus on the title', async () => {
+    await renderPage(IndexPage);
+    monthTitleButton().click();
+    monthChoice('march 2026').focus();
+
+    monthChoice('march 2026').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+    );
+
+    expect(expanded()).toBe('false');
+    expect(monthPanel().hidden).toBe(true);
+    expect(document.activeElement).toBe(monthTitleButton());
+    expect(shownMonth()).toBe('december 2026');
+  });
+
+  it('stays open after a tap outside the panel', async () => {
+    await renderPage(IndexPage);
+    monthTitleButton().click();
+
+    const outside = document.querySelector('main')!;
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup'])
+      outside.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+    outside.click();
+
+    expect(expanded()).toBe('true');
+    expect(monthPanel().hidden).toBe(false);
   });
 });
