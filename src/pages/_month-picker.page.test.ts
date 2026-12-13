@@ -24,8 +24,22 @@ const monthPanel = () => {
 };
 
 const monthChoices = () => [
-  ...monthPanel().querySelectorAll<HTMLButtonElement>('button')
+  ...monthPanel().querySelectorAll<HTMLButtonElement>('button[aria-pressed]')
 ];
+
+const yearButton = (name: string) => {
+  const button = [
+    ...monthPanel().querySelectorAll<HTMLButtonElement>('button')
+  ].find((candidate) => candidate.getAttribute('aria-label') === name);
+  if (!button) throw new Error(`No year button named "${name}" in the panel`);
+  return button;
+};
+
+const isDisabled = (button: HTMLButtonElement) =>
+  button.disabled || button.getAttribute('aria-disabled') === 'true';
+
+const browsedYear = () =>
+  monthPanel().querySelector('[aria-live="polite"]')!.textContent!.trim();
 
 const monthChoice = (name: string) => {
   const choice = monthChoices().find(
@@ -174,5 +188,105 @@ describe('the phone month title', () => {
       'dic'
     ]);
     expect(pressedMonths()).toEqual(['diciembre 2026']);
+  });
+});
+
+describe('the year row in the phone month panel', () => {
+  it('browses years without changing the Shown Month or the address', async () => {
+    await renderPage(IndexPage);
+    monthTitleButton().click();
+    expect(browsedYear()).toBe('2026');
+
+    yearButton('Next year').click();
+    expect(browsedYear()).toBe('2027');
+    expect(monthChoices()[0]!.getAttribute('aria-label')).toBe('january 2027');
+
+    yearButton('Previous year').click();
+    yearButton('Previous year').click();
+    expect(browsedYear()).toBe('2025');
+    expect(shownMonth()).toBe('december 2026');
+    expect(window.location.search).toBe('');
+    expect(selectedDays()).toEqual(['Wednesday, december 9, 2026']);
+  });
+
+  it("presses the Shown Month and marks Today's Month only in the year that holds them", async () => {
+    window.history.replaceState(null, '', '/?month=2027-03');
+    await renderPage(IndexPage);
+    monthTitleButton().click();
+    expect(pressedMonths()).toEqual(['march 2027']);
+    expect(markedMonths()).toEqual([]);
+
+    yearButton('Previous year').click();
+    expect(pressedMonths()).toEqual([]);
+    expect(markedMonths()).toEqual(['december 2026']);
+  });
+
+  it('shows a month chosen in a browsed year and selects its first Day', async () => {
+    await renderPage(IndexPage);
+    monthTitleButton().click();
+    yearButton('Previous year').click();
+    yearButton('Previous year').click();
+
+    monthChoice('may 2024').click();
+
+    expect(shownMonth()).toBe('may 2024');
+    expect(new URLSearchParams(window.location.search).get('month')).toBe(
+      '2024-05'
+    );
+    expect(selectedDays()).toEqual(['Wednesday, may 1, 2024']);
+    expect(expanded()).toBe('false');
+  });
+
+  it('disables each year button at its end of the range', async () => {
+    await renderPage(IndexPage);
+    monthTitleButton().click();
+
+    for (let step = 0; step < 10; step++) yearButton('Previous year').click();
+    expect(browsedYear()).toBe('2016');
+    expect(isDisabled(yearButton('Previous year'))).toBe(true);
+    expect(isDisabled(yearButton('Next year'))).toBe(false);
+    yearButton('Previous year').click();
+    expect(browsedYear()).toBe('2016');
+
+    for (let step = 0; step < 20; step++) yearButton('Next year').click();
+    expect(browsedYear()).toBe('2036');
+    expect(isDisabled(yearButton('Next year'))).toBe(true);
+    expect(isDisabled(yearButton('Previous year'))).toBe(false);
+  });
+
+  it("widens the range to the Shown Month's year", async () => {
+    window.history.replaceState(null, '', '/?month=2040-01');
+    await renderPage(IndexPage);
+    monthTitleButton().click();
+
+    expect(browsedYear()).toBe('2040');
+    expect(isDisabled(yearButton('Next year'))).toBe(true);
+    for (let step = 0; step < 24; step++) yearButton('Previous year').click();
+    expect(browsedYear()).toBe('2016');
+    expect(isDisabled(yearButton('Previous year'))).toBe(true);
+  });
+
+  it("starts on the Shown Month's year each time the panel opens", async () => {
+    await renderPage(IndexPage);
+    monthTitleButton().click();
+    yearButton('Next year').click();
+    yearButton('Next year').click();
+
+    monthTitleButton().click();
+    monthTitleButton().click();
+
+    expect(browsedYear()).toBe('2026');
+    expect(pressedMonths()).toEqual(['december 2026']);
+  });
+
+  it('names the year buttons in Spanish on /es/', async () => {
+    window.history.replaceState(null, '', '/es/');
+    await renderPage(SpanishPage);
+    monthTitleButton().click();
+
+    yearButton('Año siguiente').click();
+    expect(browsedYear()).toBe('2027');
+    yearButton('Año anterior').click();
+    expect(browsedYear()).toBe('2026');
   });
 });

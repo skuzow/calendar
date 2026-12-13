@@ -42,6 +42,8 @@ export const en = {
   nextMonth: 'Next month',
   month: 'Month',
   year: 'Year',
+  previousYear: 'Previous year',
+  nextYear: 'Next year',
   chooseMonth: 'Choose month',
   monthChoice: (month: string, year: number) => `${month} ${year}`,
   notifications: 'Notifications',

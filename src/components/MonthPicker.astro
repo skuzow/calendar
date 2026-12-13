@@ -1,4 +1,7 @@
 ---
+import ChevronLeft from '@tabler/icons/outline/chevron-left.svg';
+import ChevronRight from '@tabler/icons/outline/chevron-right.svg';
+import { Button } from '@/components/starwind/button';
 import type { Locale } from '@/i18n';
 import { dictionaryFor } from '@/i18n';
 import { monthName, shortMonthName } from '@/i18n/dates';
@@ -20,8 +23,35 @@ const months = Array.from({ length: 12 }, (_, index) => index + 1);
   role="group"
   aria-label={t.chooseMonth}
   hidden
-  class="bg-surface shadow-ring animate-in fade-in slide-in-from-top-1 mt-4 rounded-md p-2 duration-120 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none sm:hidden"
+  class="bg-surface shadow-ring animate-in fade-in slide-in-from-top-1 mt-4 flex flex-col gap-1 rounded-md p-2 duration-120 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none sm:hidden"
 >
+  <div class="flex items-center justify-between">
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      class="touch-target"
+      aria-label={t.previousYear}
+      data-year-step="-1"
+    >
+      <ChevronLeft stroke-width="1.5" aria-hidden="true" />
+    </Button>
+    <span
+      data-browsed-year
+      aria-live="polite"
+      class="font-mono text-sm leading-none font-medium tracking-[0.02em]"
+    >
+      {shown.year}
+    </span>
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      class="touch-target"
+      aria-label={t.nextYear}
+      data-year-step="1"
+    >
+      <ChevronRight stroke-width="1.5" aria-hidden="true" />
+    </Button>
+  </div>
   <div class="grid grid-cols-4 gap-1">
     {months.map((month) => (
       <button

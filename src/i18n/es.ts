@@ -45,6 +45,8 @@ export const es: Dictionary = {
   nextMonth: 'Mes siguiente',
   month: 'Mes',
   year: 'Año',
+  previousYear: 'Año anterior',
+  nextYear: 'Año siguiente',
   chooseMonth: 'Elegir mes',
   monthChoice: (month: string, year: number) => `${month} ${year}`,
   notifications: 'Notificaciones',

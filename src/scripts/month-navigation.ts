@@ -66,25 +66,35 @@ const mountMonthPicker = (
   const t = dictionaryFor(locale);
   const toggle = required<HTMLButtonElement>('[data-month-picker-toggle]');
   const panel = required<HTMLElement>('[data-month-picker]');
+  const browsedYear = required<HTMLElement>('[data-browsed-year]', panel);
   const choices = [
     ...panel.querySelectorAll<HTMLButtonElement>('[data-month-choice]')
   ];
+  const steps = [
+    ...panel.querySelectorAll<HTMLButtonElement>('[data-year-step]')
+  ].map((step) => ({
+    button: createButton(step),
+    by: Number(step.dataset.yearStep)
+  }));
+  let shown: YearMonth = today;
   let year = today.year;
 
-  const setOpen = (open: boolean) => {
-    toggle.setAttribute('aria-expanded', String(open));
-    panel.hidden = !open;
-  };
-
-  const showShown = (shown: YearMonth) => {
-    year = shown.year;
+  const browse = (browsed: number) => {
+    year = browsed;
+    browsedYear.textContent = String(year);
+    const years = yearChoices(today.year, shown.year);
+    for (const { button, by } of steps)
+      button.setDisabled(!years.includes(year + by));
     for (const choice of choices) {
       const month = Number(choice.dataset.monthChoice);
       choice.setAttribute(
         'aria-label',
         t.monthChoice(monthName(locale, month), year)
       );
-      choice.setAttribute('aria-pressed', String(month === shown.month));
+      choice.setAttribute(
+        'aria-pressed',
+        String(sameMonth({ year, month }, shown))
+      );
       required<HTMLElement>('[data-todays-month]', choice).hidden = !sameMonth(
         { year, month },
         today
@@ -92,9 +102,22 @@ const mountMonthPicker = (
     }
   };
 
+  const setOpen = (open: boolean) => {
+    if (open) browse(shown.year);
+    toggle.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+  };
+
+  const showShown = (month: YearMonth) => {
+    shown = month;
+    browse(month.year);
+  };
+
   toggle.addEventListener('click', () =>
     setOpen(toggle.getAttribute('aria-expanded') !== 'true')
   );
+  for (const { button, by } of steps)
+    button.root.addEventListener('click', () => browse(year + by));
   for (const choice of choices)
     choice.addEventListener('click', () => {
       setOpen(false);
