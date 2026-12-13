@@ -42,6 +42,8 @@ export const en = {
   nextMonth: 'Next month',
   month: 'Month',
   year: 'Year',
+  chooseMonth: 'Choose month',
+  monthChoice: (month: string, year: number) => `${month} ${year}`,
   notifications: 'Notifications',
   pageNotFound: 'Page not found',
   noPageHere: 'There is no page at this address.',

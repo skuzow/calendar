@@ -22,6 +22,7 @@ const locale = document.documentElement.lang as Locale;
 const view = mountMonthView({ locale, store, today });
 
 mountMonthNavigation({
+  locale,
   today,
   shownAtStart:
     parseMonthParam(new URLSearchParams(window.location.search).get('month')) ??

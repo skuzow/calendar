@@ -1,0 +1,44 @@
+---
+import type { Locale } from '@/i18n';
+import { dictionaryFor } from '@/i18n';
+import { monthName, shortMonthName } from '@/i18n/dates';
+import type { YearMonth } from '@/lib/month-grid';
+
+interface Props {
+  locale: Locale;
+  shown: YearMonth;
+}
+
+const { locale, shown } = Astro.props;
+const t = dictionaryFor(locale);
+const months = Array.from({ length: 12 }, (_, index) => index + 1);
+---
+
+<div
+  id="month-picker"
+  data-month-picker
+  role="group"
+  aria-label={t.chooseMonth}
+  hidden
+  class="bg-surface shadow-ring animate-in fade-in slide-in-from-top-1 mt-4 rounded-md p-2 duration-120 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none sm:hidden"
+>
+  <div class="grid grid-cols-4 gap-1">
+    {months.map((month) => (
+      <button
+        type="button"
+        data-month-choice={month}
+        aria-label={t.monthChoice(monthName(locale, month), shown.year)}
+        aria-pressed={month === shown.month}
+        class="touch-target text-charcoal hover:bg-wash hover:text-ink aria-pressed:bg-ink aria-pressed:text-on-ink focus-visible:shadow-ring-ink relative h-11 rounded-md transition-[color,background-color,box-shadow] duration-150 outline-none"
+      >
+        {shortMonthName(locale, month)}
+        <span
+          data-todays-month
+          aria-hidden="true"
+          hidden={month !== shown.month}
+          class="absolute bottom-[7px] left-1/2 size-[3px] -translate-x-1/2 rounded-full bg-current"
+        />
+      </button>
+    ))}
+  </div>
+</div>

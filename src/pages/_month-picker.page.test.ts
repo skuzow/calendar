@@ -1,0 +1,178 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { startOn } from '@/testing/days';
+import { renderPage } from '@/testing/page';
+import {
+  atPhoneWidth,
+  dayEditorLabel,
+  monthTitleButton,
+  phoneControls,
+  selectedDays
+} from '@/testing/phone';
+import IndexPage from './index.astro';
+import SpanishPage from './es/index.astro';
+
+const shownMonth = () =>
+  ['[data-month-name]', '[data-year]']
+    .map((part) => document.querySelector(part)!.textContent!.trim())
+    .join(' ');
+
+const monthPanel = () => {
+  const id = monthTitleButton().getAttribute('aria-controls');
+  const panel = id ? document.getElementById(id) : null;
+  if (!panel) throw new Error('No panel for the month title');
+  return panel;
+};
+
+const monthChoices = () => [
+  ...monthPanel().querySelectorAll<HTMLButtonElement>('button')
+];
+
+const monthChoice = (name: string) => {
+  const choice = monthChoices().find(
+    (candidate) => candidate.getAttribute('aria-label') === name
+  );
+  if (!choice) throw new Error(`No month named "${name}" in the panel`);
+  return choice;
+};
+
+const pressedMonths = () =>
+  monthChoices()
+    .filter((choice) => choice.getAttribute('aria-pressed') === 'true')
+    .map((choice) => choice.getAttribute('aria-label'));
+
+const markedMonths = () =>
+  monthChoices()
+    .filter((choice) =>
+      [...choice.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].some(
+        (mark) => !mark.hidden
+      )
+    )
+    .map((choice) => choice.getAttribute('aria-label'));
+
+const offeredOnPhone = (name: string) =>
+  phoneControls().some(
+    (control) =>
+      (control.getAttribute('aria-label') ?? control.textContent!.trim()) ===
+      name
+  );
+
+const expanded = () => monthTitleButton().getAttribute('aria-expanded');
+
+beforeEach(() => {
+  localStorage.clear();
+  startOn(new Date(2026, 11, 9, 10, 0));
+  atPhoneWidth();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  window.history.replaceState(null, '', '/');
+});
+
+describe('the phone month title', () => {
+  it('opens the month panel and closes it again without changing the Shown Month', async () => {
+    await renderPage(IndexPage);
+    expect(phoneControls()).toContain(monthTitleButton());
+    expect(expanded()).toBe('false');
+    expect(monthPanel().hidden).toBe(true);
+
+    monthTitleButton().click();
+    expect(expanded()).toBe('true');
+    expect(monthPanel().hidden).toBe(false);
+    expect(monthPanel().getAttribute('role')).toBe('group');
+    expect(monthPanel().getAttribute('aria-label')).toBe('Choose month');
+
+    monthTitleButton().click();
+    expect(expanded()).toBe('false');
+    expect(monthPanel().hidden).toBe(true);
+    expect(shownMonth()).toBe('december 2026');
+    expect(window.location.search).toBe('');
+  });
+
+  it("lists the Shown Month's year with the Shown Month pressed and Today's Month marked", async () => {
+    window.history.replaceState(null, '', '/?month=2026-06');
+    await renderPage(IndexPage);
+    monthTitleButton().click();
+
+    expect(monthChoices().map((choice) => choice.textContent!.trim())).toEqual([
+      'jan',
+      'feb',
+      'mar',
+      'apr',
+      'may',
+      'jun',
+      'jul',
+      'aug',
+      'sep',
+      'oct',
+      'nov',
+      'dec'
+    ]);
+    expect(monthChoices()[0]!.getAttribute('aria-label')).toBe('january 2026');
+    expect(pressedMonths()).toEqual(['june 2026']);
+    expect(markedMonths()).toEqual(['december 2026']);
+  });
+
+  it('shows the chosen month, writes it in the address, selects its first Day and closes the panel', async () => {
+    await renderPage(IndexPage);
+    monthTitleButton().click();
+
+    monthChoice('march 2026').click();
+
+    expect(shownMonth()).toBe('march 2026');
+    expect(new URLSearchParams(window.location.search).get('month')).toBe(
+      '2026-03'
+    );
+    expect(selectedDays()).toEqual(['Sunday, march 1, 2026']);
+    expect(dayEditorLabel()).toBe('Sunday, march 1');
+    expect(expanded()).toBe('false');
+    expect(monthPanel().hidden).toBe(true);
+
+    monthTitleButton().click();
+    expect(pressedMonths()).toEqual(['march 2026']);
+    expect(markedMonths()).toEqual(['december 2026']);
+  });
+
+  it('follows the Shown Month into another year', async () => {
+    await renderPage(IndexPage);
+
+    document.querySelector<HTMLButtonElement>('[data-step="1"]')!.click();
+    monthTitleButton().click();
+
+    expect(pressedMonths()).toEqual(['january 2027']);
+    expect(markedMonths()).toEqual([]);
+  });
+
+  it('offers only Today and the month arrows below the title', async () => {
+    await renderPage(IndexPage);
+
+    expect(offeredOnPhone('Month')).toBe(false);
+    expect(offeredOnPhone('Year')).toBe(false);
+    expect(offeredOnPhone('Today')).toBe(true);
+    expect(offeredOnPhone('Previous month')).toBe(true);
+    expect(offeredOnPhone('Next month')).toBe(true);
+  });
+
+  it('labels the panel and its months in Spanish on /es/', async () => {
+    window.history.replaceState(null, '', '/es/');
+    await renderPage(SpanishPage);
+    monthTitleButton().click();
+
+    expect(monthPanel().getAttribute('aria-label')).toBe('Elegir mes');
+    expect(monthChoices().map((choice) => choice.textContent!.trim())).toEqual([
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'may',
+      'jun',
+      'jul',
+      'ago',
+      'sep',
+      'oct',
+      'nov',
+      'dic'
+    ]);
+    expect(pressedMonths()).toEqual(['diciembre 2026']);
+  });
+});

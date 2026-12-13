@@ -68,18 +68,37 @@ export const monthNotesRow = (text: string) => {
   return row as HTMLButtonElement;
 };
 
-const hiddenOnPhone = (element: Element | null): boolean =>
-  element !== null &&
-  (element.classList.contains('max-sm:hidden') ||
-    element.hasAttribute('hidden') ||
-    hiddenOnPhone(element.parentElement));
+const hiddenBy =
+  (hidingClass: string) =>
+  (element: Element | null): boolean =>
+    element !== null &&
+    (element.classList.contains(hidingClass) ||
+      element.hasAttribute('hidden') ||
+      hiddenBy(hidingClass)(element.parentElement));
+
+const hiddenOnPhone = hiddenBy('max-sm:hidden');
+
+const hiddenOnDesktop = hiddenBy('sm:hidden');
+
+const controls = () => [
+  ...document.querySelectorAll<HTMLElement>(
+    'a[href], button, textarea, input:not([type=hidden]), select'
+  )
+];
 
 export const phoneControls = () =>
-  [
-    ...document.querySelectorAll<HTMLElement>(
-      'a[href], button, textarea, input:not([type=hidden]), select'
-    )
-  ].filter((control) => !hiddenOnPhone(control));
+  controls().filter((control) => !hiddenOnPhone(control));
+
+export const desktopControls = () =>
+  controls().filter((control) => !hiddenOnDesktop(control));
+
+export const monthTitleButton = () => {
+  const button = [
+    ...document.querySelectorAll<HTMLButtonElement>('h1 button')
+  ].find((candidate) => !hiddenOnPhone(candidate));
+  if (!button) throw new Error('No month title button on phones');
+  return button;
+};
 
 export const isSwitchSegment = (control: HTMLElement) =>
   control.closest('[data-language-switch], [data-theme-switch]') !== null;

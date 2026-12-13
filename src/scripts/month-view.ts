@@ -24,8 +24,8 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
   const t = dictionaryFor(locale);
   const grid = required<HTMLElement>('[data-month-grid]');
   const template = required<HTMLTemplateElement>('template[data-day-cell]');
-  const name = required<HTMLElement>('[data-month-name]');
-  const year = required<HTMLElement>('[data-year]');
+  const names = document.querySelectorAll<HTMLElement>('[data-month-name]');
+  const years = document.querySelectorAll<HTMLElement>('[data-year]');
   const count = required<HTMLElement>('[data-note-count]');
   const saved = required<HTMLElement>('[data-saved]');
   const editor = mountDayEditor({
@@ -70,8 +70,8 @@ export const mountMonthView = ({ locale, store, today }: MonthViewOptions) => {
     shown = month;
     for (const cell of grid.querySelectorAll('[data-day]')) cell.remove();
     grid.append(...monthGrid(month, today).flat().map(dayCell));
-    name.textContent = monthName(locale, month.month);
-    year.textContent = String(month.year);
+    for (const name of names) name.textContent = monthName(locale, month.month);
+    for (const year of years) year.textContent = String(month.year);
     renderCount();
     editor.show(month, dayToSelect);
   };

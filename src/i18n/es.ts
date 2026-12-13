@@ -45,6 +45,8 @@ export const es: Dictionary = {
   nextMonth: 'Mes siguiente',
   month: 'Mes',
   year: 'Año',
+  chooseMonth: 'Elegir mes',
+  monthChoice: (month: string, year: number) => `${month} ${year}`,
   notifications: 'Notificaciones',
   pageNotFound: 'Página no encontrada',
   noPageHere: 'No hay ninguna página en esta dirección.',
