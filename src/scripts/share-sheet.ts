@@ -49,6 +49,8 @@ const showOnTop = (toasts: HTMLElement, host: HTMLElement) => {
   toasts.showPopover();
 };
 
+const isPhone = () => window.matchMedia('(width < 40rem)').matches;
+
 export const monthImageFileName = (month: YearMonth) =>
   `calendar-${monthParam(month)}.png`;
 
@@ -171,7 +173,11 @@ export const setUpShareSheet = ({
     saveFile(downloaded);
     sheet.close();
     setTimeout(() => URL.revokeObjectURL(downloaded.url));
-    showSuccess(t.imageDownloaded(downloaded.fileName));
+    showSuccess(
+      isPhone()
+        ? t.imageDownloadedOnPhone
+        : t.imageDownloaded(downloaded.fileName)
+    );
   });
 
   copy.addEventListener('click', async () => {

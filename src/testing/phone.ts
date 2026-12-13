@@ -4,12 +4,12 @@ interface HappyDomWindow {
   };
 }
 
-export const atPhoneWidth = () => {
-  (window as unknown as HappyDomWindow).happyDOM.setViewport({
-    width: 390,
-    height: 844
-  });
-};
+const setViewport = (width: number, height: number) =>
+  (window as unknown as HappyDomWindow).happyDOM.setViewport({ width, height });
+
+export const atPhoneWidth = () => setViewport(390, 844);
+
+export const atDesktopWidth = () => setViewport(1024, 768);
 
 export const dayEditor = () => {
   const field = document.querySelector<HTMLTextAreaElement>('#day-field');

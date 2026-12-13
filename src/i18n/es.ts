@@ -32,6 +32,10 @@ export const es: Dictionary = {
     title: 'Imagen descargada',
     description: fileName
   }),
+  imageDownloadedOnPhone: {
+    title: 'Imagen descargada',
+    description: 'Está en Fotos o en Descargas.'
+  },
   copy: 'Copiar',
   shareFile: 'Compartir',
   imageCopied: {

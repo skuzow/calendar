@@ -29,6 +29,10 @@ export const en = {
     title: 'Image downloaded',
     description: fileName
   }),
+  imageDownloadedOnPhone: {
+    title: 'Image downloaded',
+    description: 'It’s in Photos or Downloads.'
+  },
   copy: 'Copy',
   shareFile: 'Share',
   imageCopied: { title: 'Image copied', description: 'Paste it anywhere.' },

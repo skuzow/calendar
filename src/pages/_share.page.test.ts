@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dayField, startOn, typeInto } from '@/testing/days';
 import { renderPage } from '@/testing/page';
+import { atDesktopWidth, atPhoneWidth } from '@/testing/phone';
 import { shownToasts } from '@/testing/share';
 import EnglishPage from './index.astro';
 import SpanishPage from './es/index.astro';
@@ -43,7 +44,7 @@ const downloads = () => {
 
 beforeEach(() => {
   localStorage.clear();
-  drawing.drawMonthImage.mockClear();
+  drawing.drawMonthImage.mockReset();
   startOn(new Date(2026, 11, 9, 10, 0));
 });
 
@@ -226,5 +227,56 @@ describe('sharing the Month Image', () => {
 
     expect(preview().hasAttribute('src')).toBe(false);
     expect(shownToasts()).toEqual([]);
+  });
+});
+
+describe('the Downloaded toast on a phone', () => {
+  afterEach(() => {
+    atDesktopWidth();
+    window.history.replaceState(null, '', '/');
+  });
+
+  const downloadAtPhoneWidth = async (
+    shareName: string,
+    downloadName: string
+  ) => {
+    downloads();
+    atPhoneWidth();
+    button(shareName).click();
+    await previewShown();
+    button(downloadName).click();
+  };
+
+  it('says where the image went instead of its file name', async () => {
+    await renderPage(EnglishPage);
+
+    await downloadAtPhoneWidth('Share', 'Download');
+
+    await vi.waitFor(() =>
+      expect(shownToasts()).toEqual([
+        {
+          title: 'Image downloaded',
+          description: 'It’s in Photos or Downloads.',
+          role: 'status'
+        }
+      ])
+    );
+  });
+
+  it('says it in Spanish on the Spanish page', async () => {
+    window.history.replaceState(null, '', '/es/');
+    await renderPage(SpanishPage);
+
+    await downloadAtPhoneWidth('Compartir', 'Descargar');
+
+    await vi.waitFor(() =>
+      expect(shownToasts()).toEqual([
+        {
+          title: 'Imagen descargada',
+          description: 'Está en Fotos o en Descargas.',
+          role: 'status'
+        }
+      ])
+    );
   });
 });
