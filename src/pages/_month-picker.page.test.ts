@@ -355,6 +355,42 @@ describe('closing the month panel', () => {
     }
   );
 
+  it('puts focus on the title when a month chosen in the panel closes it', async () => {
+    await renderPage(IndexPage);
+    monthTitleButton().click();
+    monthChoice('march 2026').focus();
+
+    monthChoice('march 2026').click();
+
+    expect(monthPanel().hidden).toBe(true);
+    expect(document.activeElement).toBe(monthTitleButton());
+  });
+
+  it('puts focus on the title when a shortcut closes the panel from inside it', async () => {
+    await renderPage(IndexPage);
+    monthTitleButton().click();
+    monthChoice('march 2026').focus();
+
+    monthChoice('march 2026').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })
+    );
+
+    expect(shownMonth()).toBe('january 2027');
+    expect(monthPanel().hidden).toBe(true);
+    expect(document.activeElement).toBe(monthTitleButton());
+  });
+
+  it('leaves focus on a month arrow that closes the panel', async () => {
+    await renderPage(IndexPage);
+    monthTitleButton().click();
+    phoneControl('Next month').focus();
+
+    phoneControl('Next month').click();
+
+    expect(monthPanel().hidden).toBe(true);
+    expect(document.activeElement).toBe(phoneControl('Next month'));
+  });
+
   it('closes the panel on Esc and puts focus on the title', async () => {
     await renderPage(IndexPage);
     monthTitleButton().click();

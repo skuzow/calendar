@@ -67,6 +67,12 @@ export const mountMonthPicker = ({
     toggle.focus();
   };
 
+  const close = () => {
+    const focusInside = panel.contains(document.activeElement);
+    setOpen(false);
+    if (focusInside) toggle.focus();
+  };
+
   toggle.addEventListener('click', () => setOpen(!isOpen()));
   for (const { button, by } of yearSteps)
     button.root.addEventListener('click', () => browse(browsed + by));
@@ -75,5 +81,5 @@ export const mountMonthPicker = ({
       choose({ year: browsed, month: Number(choice.dataset.monthChoice) })
     );
 
-  return { close: () => setOpen(false), dismiss };
+  return { close, dismiss };
 };
