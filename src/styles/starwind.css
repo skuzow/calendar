@@ -197,6 +197,21 @@
   }
 }
 
+@utility touch-height {
+  @variant max-sm {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline: calc(var(--spacing) * -0.25);
+      top: 50%;
+      height: --spacing(11);
+      translate: 0 -50%;
+    }
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-outline;
