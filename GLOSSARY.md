@@ -1,6 +1,6 @@
 # Calendar
 
-A monthly calendar written in place, like a paper wall calendar, and shared as an image. Everything stays in the person's own browser.
+A monthly calendar written in place, like a paper wall calendar, and exported as an image. Everything stays in the person's own browser.
 
 ## Language
 
@@ -22,8 +22,12 @@ _Avoid_: current month, this month
 
 **Month Image**:
 The landscape picture of the **Shown Month** with its **Notes**, in the language and theme on screen.
-_Avoid_: export, screenshot, snapshot
+_Avoid_: screenshot, snapshot
+
+**Export**:
+Sending the **Month Image** out of the device: copying it, downloading it or handing it to the device's share menu (**Share**).
+_Avoid_: share (for the whole act), send
 
 **Share**:
-Sending the **Month Image** out of the device: copying it, downloading it or handing it to the device's share menu.
-_Avoid_: export, send
+Handing the **Month Image** to the device's share menu, one of the three ways to **Export**.
+_Avoid_: send

@@ -1,19 +1,52 @@
 import { expect, vi } from 'vitest';
 
-export const shareSheet = () =>
+export const exportSheet = () =>
   document.querySelector<HTMLElement>('[data-sw-dialog-content]')!;
 
+export const sheetState = () => exportSheet().getAttribute('data-state');
+
 export const preview = () =>
-  shareSheet().querySelector<HTMLImageElement>('img[data-share-preview]')!;
+  exportSheet().querySelector<HTMLImageElement>('img[data-export-preview]')!;
 
 export const previewShown = () =>
   vi.waitFor(() => expect(preview().getAttribute('src')).toMatch(/^blob:/));
 
-export const toastText = () =>
-  document.querySelector('[data-sw-toast-viewport]')?.textContent ?? '';
+export const closeExportSheet = () =>
+  exportSheet()
+    .querySelector<HTMLButtonElement>('[data-sw-dialog-close]')!
+    .click();
+
+export const toastsAboveSheet = () =>
+  document
+    .querySelector('[data-sw-toast-viewport]')
+    ?.closest('[data-sw-dialog-content]') != null;
+
+const textOf = (element: Element, part: string) =>
+  element.querySelector(`[data-sw-toast-${part}]`)?.textContent?.trim() ?? '';
+
+const openToasts = () => [
+  ...document.querySelectorAll(
+    '[data-sw-toast-viewport] [data-sw-toast-root][data-state=open]'
+  )
+];
+
+export const shownToasts = () =>
+  openToasts().map((toast) => ({
+    title: textOf(toast, 'title'),
+    description: textOf(toast, 'description'),
+    role: toast.getAttribute('role')
+  }));
+
+export const closeToast = (title: string) => {
+  const toast = openToasts().find(
+    (candidate) => textOf(candidate, 'title') === title
+  );
+  if (!toast) throw new Error(`No toast titled "${title}"`);
+  return toast.querySelector<HTMLButtonElement>('[data-sw-toast-close]')!;
+};
 
 const sheetActions = () => [
-  ...shareSheet().querySelectorAll<HTMLButtonElement>(
+  ...exportSheet().querySelectorAll<HTMLButtonElement>(
     '[data-slot=dialog-footer] button'
   )
 ];
@@ -38,7 +71,7 @@ export const primaryAction = () =>
 
 export const sheetAction = (name: string) => {
   const found = sheetActions().find((button) => named(button) === name);
-  if (!found) throw new Error(`No share sheet action named "${name}"`);
+  if (!found) throw new Error(`No Export sheet action named "${name}"`);
   return found;
 };
 

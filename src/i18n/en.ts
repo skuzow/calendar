@@ -1,3 +1,8 @@
+export interface Message {
+  title: string;
+  description: string;
+}
+
 export const en = {
   title: 'Calendar',
   description:
@@ -18,21 +23,34 @@ export const en = {
     return `${count} notes`;
   },
   saved: 'Saved',
-  share: 'Share',
-  shareMonth: (month: string, year: number) => `Share ${month} ${year}`,
+  export: 'Export',
+  exportMonth: (month: string, year: number) => `Export ${month} ${year}`,
   monthImage: (month: string, year: number) =>
     `Image of ${month} ${year} with its notes`,
   imageFormat: 'PNG 1920 × 1080',
   download: 'Download',
   close: 'Close',
-  imageDownloaded: 'Image downloaded',
+  imageDownloaded: (fileName: string) => ({
+    title: 'Image downloaded',
+    description: fileName
+  }),
+  imageDownloadedOnPhone: {
+    title: 'Image downloaded',
+    description: 'It’s in Photos or Downloads.'
+  },
   copy: 'Copy',
   shareFile: 'Share',
-  imageCopied: 'Image copied',
-  imageShared: 'Image shared',
-  imageFailed: 'Couldn’t make the image. Try again.',
-  shareFailed: 'Couldn’t share. Try downloading it.',
-  copyFailed: 'This browser can’t copy images. Download it instead.',
+  imageCopied: { title: 'Image copied', description: 'Paste it anywhere.' },
+  imageShared: (month: string, year: number) => ({
+    title: 'Image shared',
+    description: `${month} ${year}`
+  }),
+  imageFailed: { title: 'Couldn’t make the image', description: 'Try again.' },
+  shareFailed: { title: 'Couldn’t share', description: 'Try downloading it.' },
+  copyFailed: {
+    title: 'Couldn’t copy',
+    description: 'This browser can’t copy images. Download it instead.'
+  },
   dayChoice: (fullDate: string, year: number, noted: boolean) =>
     `${fullDate}, ${year}${noted ? ', with a note' : ''}`,
   monthNotes: 'This month',

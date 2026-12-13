@@ -24,16 +24,16 @@ const { locale, month } = Astro.props;
 const t = dictionaryFor(locale);
 ---
 
-<Dialog data-share-sheet>
+<Dialog data-export-sheet>
   <DialogContent closeLabel={t.close}>
     <DialogHeader>
-      <DialogTitle data-share-title>
-        {t.shareMonth(monthName(locale, month.month), month.year)}
+      <DialogTitle data-export-title>
+        {t.exportMonth(monthName(locale, month.month), month.year)}
       </DialogTitle>
     </DialogHeader>
     <div class="bg-paper p-4 sm:p-6">
       <img
-        data-share-preview
+        data-export-preview
         alt=""
         width="1920"
         height="1080"
@@ -48,7 +48,7 @@ const t = dictionaryFor(locale);
         <Button
           size="md"
           variant="outline"
-          data-share-copy
+          data-export-copy
           class="touch-target max-sm:flex-1"
         >
           <Copy stroke-width={1.5} aria-hidden="true" />
@@ -57,7 +57,7 @@ const t = dictionaryFor(locale);
         <Button
           size="md"
           variant="outline"
-          data-share-download
+          data-export-download
           class="touch-target max-sm:flex-1"
         >
           <Download stroke-width={1.5} aria-hidden="true" />

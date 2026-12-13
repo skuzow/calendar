@@ -1,8 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { en, type Dictionary } from '@/i18n/en';
+import { en, type Dictionary, type Message } from '@/i18n/en';
 import { es } from '@/i18n/es';
 import { dayField, metaLine, startOn, typeInto } from '@/testing/days';
 import { footerStamp, renderPage } from '@/testing/page';
+import { atDesktopWidth, atPhoneWidth } from '@/testing/phone';
+import {
+  closeToast,
+  previewShown,
+  restoreBrowser,
+  sheetAction,
+  shownToasts,
+  stubFileSharing,
+  stubImageClipboard
+} from '@/testing/export';
 import EnglishPage from '../index.astro';
 import SpanishPage from './index.astro';
 
@@ -18,15 +28,6 @@ const pageText = () =>
     )
   ].join('\n');
 
-const shownAfterAnAction: (keyof Dictionary)[] = [
-  'imageDownloaded',
-  'imageCopied',
-  'imageShared',
-  'imageFailed',
-  'shareFailed',
-  'copyFailed'
-];
-
 const shownOnTheNotFoundPage: (keyof Dictionary)[] = [
   'pageNotFound',
   'noPageHere',
@@ -36,13 +37,64 @@ const shownOnTheNotFoundPage: (keyof Dictionary)[] = [
 const visibleStrings = (dictionary: Dictionary) =>
   Object.entries(dictionary)
     .filter(
-      ([key]) =>
-        ![...shownAfterAnAction, ...shownOnTheNotFoundPage].includes(
-          key as keyof Dictionary
-        )
+      ([key]) => !shownOnTheNotFoundPage.includes(key as keyof Dictionary)
     )
     .map(([, value]) => value)
     .filter((value): value is string => typeof value === 'string');
+
+const isMessage = (value: unknown): value is Message =>
+  typeof value === 'object' &&
+  value !== null &&
+  'title' in value &&
+  'description' in value;
+
+type MessageMaker = {
+  [Key in keyof Dictionary]: Dictionary[Key] extends (
+    ...args: never[]
+  ) => Message
+    ? Key
+    : never;
+}[keyof Dictionary];
+
+const spanishSamples: {
+  [Key in MessageMaker]: Parameters<Dictionary[Key]>;
+} = {
+  imageDownloaded: ['calendar-2026-12.png'],
+  imageShared: ['diciembre', 2026]
+};
+
+const madeMessage = (key: MessageMaker) =>
+  (es[key] as (...args: unknown[]) => Message)(...spanishSamples[key]);
+
+const toastStrings = (dictionary: Dictionary) =>
+  Object.entries(dictionary)
+    .map(([key, value]) =>
+      key in spanishSamples ? madeMessage(key as MessageMaker) : value
+    )
+    .filter(isMessage)
+    .flatMap(({ title, description }) => [title, description]);
+
+const drawing = vi.hoisted(() => ({
+  drawMonthImage: vi.fn(async () => new Blob(['png'], { type: 'image/png' }))
+}));
+
+vi.mock('@/scripts/draw-month-image', () => drawing);
+
+const openExportSheet = async () => {
+  document.querySelector<HTMLButtonElement>('[data-export]')!.click();
+  await previewShown();
+};
+
+const nextToast = async (act: () => void | Promise<void>) => {
+  await act();
+  const [toast] = await vi.waitFor(() => {
+    const shown = shownToasts();
+    expect(shown).toHaveLength(1);
+    return shown;
+  });
+  closeToast(toast!.title).click();
+  return [toast!.title, toast!.description];
+};
 
 const languageLink = (name: string) =>
   document.querySelector<HTMLAnchorElement>(`a[aria-label="${name}"]`)!;
@@ -69,7 +121,13 @@ beforeEach(() => {
   forgetLanguage();
   localStorage.clear();
 });
-afterEach(() => visitAt('/'));
+afterEach(() => {
+  visitAt('/');
+  atDesktopWidth();
+  restoreBrowser();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe('language', () => {
   it('shows every Spanish string on /es/', async () => {
@@ -86,6 +144,40 @@ describe('language', () => {
     expect(document.documentElement.lang).toBe('en');
     for (const text of visibleStrings(en)) expect(pageText()).toContain(text);
     expect(pageText()).not.toContain(es.storedInBrowser);
+  });
+
+  it('shows every Spanish toast message on /es/', async () => {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    visitAt('/es/');
+    startOn(new Date(2026, 11, 9, 10, 0));
+    await renderPage(SpanishPage);
+    const failing = async () => {
+      throw new DOMException('Not allowed', 'NotAllowedError');
+    };
+    const shown: string[] = [];
+    const record = async (act: () => void | Promise<void>) =>
+      shown.push(...(await nextToast(act)));
+
+    drawing.drawMonthImage.mockRejectedValueOnce(new Error('No canvas'));
+    await record(() => {
+      document.querySelector<HTMLButtonElement>('[data-export]')!.click();
+    });
+    stubImageClipboard(failing);
+    await openExportSheet();
+    await record(() => sheetAction('Copiar').click());
+    stubImageClipboard();
+    await record(() => sheetAction('Copiar').click());
+    stubFileSharing(true, failing);
+    await openExportSheet();
+    await record(() => sheetAction('Compartir').click());
+    stubFileSharing(true);
+    await record(() => sheetAction('Compartir').click());
+    await record(() => sheetAction('Descargar').click());
+    atPhoneWidth();
+    await openExportSheet();
+    await record(() => sheetAction('Descargar').click());
+
+    expect(shown.sort()).toEqual(toastStrings(es).sort());
   });
 
   it('stamps the footer in Spanish on /es/', async () => {

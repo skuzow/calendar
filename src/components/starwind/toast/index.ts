@@ -1,8 +1,19 @@
 import Toaster from './Toaster.astro';
-import { toastContent, toastItem, toastTitle, toastViewport } from './variants';
+import {
+  toastClose,
+  toastContent,
+  toastDescription,
+  toastIcon,
+  toastItem,
+  toastTitle,
+  toastViewport
+} from './variants';
 
 const ToastVariants = {
+  toastClose,
   toastContent,
+  toastDescription,
+  toastIcon,
   toastItem,
   toastTitle,
   toastViewport

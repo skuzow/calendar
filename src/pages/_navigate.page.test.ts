@@ -249,9 +249,9 @@ describe('moving between months from the keyboard', () => {
     expect(addressMonth()).toBeNull();
   });
 
-  it('leaves the month alone while the Share sheet is open', async () => {
+  it('leaves the month alone while the Export sheet is open', async () => {
     await openOn('/');
-    button('Share').click();
+    button('Export').click();
     const download = button('Download');
     download.focus();
 

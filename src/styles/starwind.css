@@ -66,7 +66,6 @@
   --color-ink-hover: var(--ink-hover);
   --color-mark: var(--mark);
   --color-green: var(--green);
-  --color-green-light: var(--green-light);
 
   --shadow-ring: var(--ring);
   --shadow-ring-hair: var(--ring-hair);
@@ -128,7 +127,6 @@
   --mark: #000000;
   --edge: rgba(0, 0, 0, 0.1);
   --green: #297a3a;
-  --green-light: #7fd08f;
 
   --ring: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 0 0 2px #fafafa;
   --ring-hair: 0 0 0 1px #ebebeb;
@@ -183,7 +181,6 @@
   --mark: #ffffff;
   --edge: rgba(255, 255, 255, 0.12);
   --green: #4cc26a;
-  --green-light: #297a3a;
 
   --ring: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 0 0 2px #0a0a0a;
   --ring-hair: 0 0 0 1px #2e2e2e;

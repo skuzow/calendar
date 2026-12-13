@@ -4,7 +4,7 @@ import { createNoteStore, NOTES_KEY } from '@/lib/note-store';
 import { parseMonthParam } from '@/lib/shown-month';
 import { mountMonthNavigation } from './month-navigation';
 import { mountMonthView } from './month-view';
-import { setUpShareSheet } from './share-sheet';
+import { setUpExportSheet } from './export-sheet';
 import { setUpThemeSwitch } from './theme-switch';
 import './language-switch';
 
@@ -36,4 +36,4 @@ window.addEventListener('storage', (event) => {
   else if (event.key === NOTES_KEY) view.syncFromStorage();
 });
 setUpThemeSwitch();
-setUpShareSheet({ locale, store, shownMonth: view.shown });
+setUpExportSheet({ locale, store, shownMonth: view.shown });

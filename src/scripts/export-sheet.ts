@@ -1,6 +1,7 @@
 import { createDialog } from '@starwind-ui/runtime/dialog';
 import { createToastManager, toast } from '@starwind-ui/runtime/toast';
 import { dictionaryFor, type Locale } from '@/i18n';
+import type { Message } from '@/i18n/en';
 import { monthName } from '@/i18n/dates';
 import { monthParam, type YearMonth } from '@/lib/month-grid';
 import type { NoteStore } from '@/lib/note-store';
@@ -9,16 +10,17 @@ import { showButtonAs } from '@/components/starwind/button/variants';
 import { required } from './dom';
 import { tokenOnScreen } from './theme';
 
-interface ShareSheetOptions {
+interface ExportSheetOptions {
   locale: Locale;
   store: NoteStore;
   shownMonth: () => YearMonth;
 }
 
-interface ShareableImage {
+interface ExportableImage {
   blob: Blob;
   url: string;
   fileName: string;
+  month: YearMonth;
 }
 
 const probeFile = () =>
@@ -36,10 +38,21 @@ const canCopyImages = () =>
 const isAbort = (error: unknown) =>
   error instanceof Error && error.name === 'AbortError';
 
+const showOnTop = (toasts: HTMLElement, host: HTMLElement) => {
+  if (toasts.parentElement !== host) host.append(toasts);
+  if (typeof toasts.showPopover !== 'function') return;
+  if (toasts.matches(':popover-open')) toasts.hidePopover();
+  toasts.showPopover();
+};
+
+const belowTailwindSm = '(width < 40rem)';
+
+const isPhone = () => window.matchMedia(belowTailwindSm).matches;
+
 export const monthImageFileName = (month: YearMonth) =>
   `calendar-${monthParam(month)}.png`;
 
-const saveFile = ({ url, fileName }: ShareableImage) => {
+const saveFile = ({ url, fileName }: ExportableImage) => {
   const link = document.createElement('a');
   link.href = url;
   link.download = fileName;
@@ -48,20 +61,33 @@ const saveFile = ({ url, fileName }: ShareableImage) => {
   link.remove();
 };
 
-export const setUpShareSheet = ({
+export const setUpExportSheet = ({
   locale,
   store,
   shownMonth
-}: ShareSheetOptions) => {
+}: ExportSheetOptions) => {
   const t = dictionaryFor(locale);
-  const sheet = createDialog(required<HTMLElement>('[data-share-sheet]'));
-  createToastManager(required<HTMLElement>('[data-sw-toast-viewport]'));
-  const title = required<HTMLElement>('[data-share-title]');
-  const preview = required<HTMLImageElement>('[data-share-preview]');
-  const copy = required<HTMLElement>('[data-share-copy]');
-  const download = required<HTMLElement>('[data-share-download]');
+  const sheet = createDialog(required<HTMLElement>('[data-export-sheet]'));
+  const toasts = required<HTMLElement>('[data-sw-toast-viewport]');
+  createToastManager(toasts);
+  const sheetContent = required<HTMLElement>(
+    '[data-export-sheet] [data-sw-dialog-content]'
+  );
+  let sheetOpen = false;
+  const toastHost = () => (sheetOpen ? sheetContent : document.body);
+  showOnTop(toasts, toastHost());
+
+  const show = (kind: 'success' | 'error', { title, description }: Message) => {
+    showOnTop(toasts, toastHost());
+    toast[kind](title, { description });
+  };
+
+  const title = required<HTMLElement>('[data-export-title]');
+  const preview = required<HTMLImageElement>('[data-export-preview]');
+  const copy = required<HTMLElement>('[data-export-copy]');
+  const download = required<HTMLElement>('[data-export-download]');
   const shareFile = required<HTMLElement>('[data-share-file]');
-  let image: ShareableImage | undefined;
+  let image: ExportableImage | undefined;
 
   const offerWhatTheBrowserCanDo = () => {
     const sharing = canShareFiles();
@@ -95,65 +121,86 @@ export const setUpShareSheet = ({
   const prepare = async (month: YearMonth) => {
     const thisDraw = ++latestDraw;
     const name = monthName(locale, month.month);
-    title.textContent = t.shareMonth(name, month.year);
+    title.textContent = t.exportMonth(name, month.year);
     release();
     const blob = await draw(month);
     if (thisDraw !== latestDraw) return;
     if (!blob) {
       sheet.close();
-      toast(t.imageFailed);
+      show('error', t.imageFailed);
       return;
     }
     image = {
       blob,
       url: URL.createObjectURL(blob),
-      fileName: monthImageFileName(month)
+      fileName: monthImageFileName(month),
+      month
     };
     preview.src = image.url;
     preview.alt = t.monthImage(name, month.year);
   };
 
   sheet.subscribe('openChange', ({ open }) => {
+    sheetOpen = open;
+    showOnTop(toasts, toastHost());
     if (open) return;
     latestDraw++;
     release();
   });
 
-  required('[data-share]').addEventListener('click', () => {
+  required('[data-export]').addEventListener('click', () => {
     offerWhatTheBrowserCanDo();
     sheet.open();
     const { year, month } = shownMonth();
     void prepare({ year, month });
   });
 
+  const takeImage = () => {
+    const handed = image;
+    image = undefined;
+    return handed;
+  };
+
   download.addEventListener('click', () => {
-    if (!image) return;
-    saveFile(image);
-    toast(t.imageDownloaded);
+    const downloaded = takeImage();
+    if (!downloaded) return;
+    saveFile(downloaded);
+    sheet.close();
+    setTimeout(() => URL.revokeObjectURL(downloaded.url));
+    show(
+      'success',
+      isPhone()
+        ? t.imageDownloadedOnPhone
+        : t.imageDownloaded(downloaded.fileName)
+    );
   });
 
   copy.addEventListener('click', async () => {
-    if (!image) return;
+    const copying = image;
+    if (!copying) return;
     try {
       await navigator.clipboard.write([
-        new ClipboardItem({ 'image/png': image.blob })
+        new ClipboardItem({ 'image/png': copying.blob })
       ]);
-      toast(t.imageCopied);
+      if (image === copying) sheet.close();
+      show('success', t.imageCopied);
     } catch {
-      toast(t.copyFailed);
+      show('error', t.copyFailed);
     }
   });
 
   shareFile.addEventListener('click', async () => {
     if (!image) return;
-    const file = new File([image.blob], image.fileName, {
-      type: 'image/png'
-    });
+    const { blob, fileName, month } = image;
+    const file = new File([blob], fileName, { type: 'image/png' });
     try {
       await navigator.share({ files: [file] });
-      toast(t.imageShared);
+      show(
+        'success',
+        t.imageShared(monthName(locale, month.month), month.year)
+      );
     } catch (error) {
-      if (!isAbort(error)) toast(t.shareFailed);
+      if (!isAbort(error)) show('error', t.shareFailed);
     }
   });
 };
