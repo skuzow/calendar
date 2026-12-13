@@ -113,17 +113,17 @@ describe('sharing the Month Image', () => {
     expect(saved.map(({ name }) => name)).toEqual(['calendar-2027-03.png']);
   });
 
-  it('downloads calendar-YYYY-MM.png and says so', async () => {
+  it('downloads calendar-YYYY-MM.png, closes the share sheet and says so', async () => {
     const saved = downloads();
     await renderPage(EnglishPage);
     button('Share').click();
     await previewShown();
+    const url = preview().getAttribute('src');
 
     button('Download').click();
 
-    expect(saved).toEqual([
-      { name: 'calendar-2026-12.png', href: preview().getAttribute('src') }
-    ]);
+    expect(saved).toEqual([{ name: 'calendar-2026-12.png', href: url }]);
+    expect(shareSheet().getAttribute('data-state')).toBe('closed');
     await vi.waitFor(() =>
       expect(shownToasts()).toEqual([
         {
@@ -133,6 +133,22 @@ describe('sharing the Month Image', () => {
         }
       ])
     );
+  });
+
+  it('keeps the downloaded image alive until the browser has taken it', async () => {
+    downloads();
+    const revoke = vi.spyOn(URL, 'revokeObjectURL');
+    await renderPage(EnglishPage);
+    button('Share').click();
+    await previewShown();
+    const url = preview().getAttribute('src');
+    vi.useFakeTimers();
+
+    button('Download').click();
+
+    expect(revoke).not.toHaveBeenCalledWith(url);
+    vi.runAllTimers();
+    expect(revoke).toHaveBeenCalledWith(url);
   });
 
   it('says when the Month Image cannot be made and lets the person try again', async () => {

@@ -159,10 +159,19 @@ export const setUpShareSheet = ({
     void prepare({ year, month });
   });
 
+  const handOver = () => {
+    const handed = image;
+    image = undefined;
+    return handed;
+  };
+
   download.addEventListener('click', () => {
-    if (!image) return;
-    saveFile(image);
-    showSuccess(t.imageDownloaded(image.fileName));
+    const downloaded = handOver();
+    if (!downloaded) return;
+    saveFile(downloaded);
+    sheet.close();
+    setTimeout(() => URL.revokeObjectURL(downloaded.url));
+    showSuccess(t.imageDownloaded(downloaded.fileName));
   });
 
   copy.addEventListener('click', async () => {
@@ -171,6 +180,7 @@ export const setUpShareSheet = ({
       await navigator.clipboard.write([
         new ClipboardItem({ 'image/png': image.blob })
       ]);
+      sheet.close();
       showSuccess(t.imageCopied);
     } catch {
       showFailure(t.copyFailed);
