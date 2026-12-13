@@ -80,3 +80,6 @@ export const phoneControls = () =>
       'a[href], button, textarea, input:not([type=hidden]), select'
     )
   ].filter((control) => !hiddenOnPhone(control));
+
+export const isSwitchSegment = (control: HTMLElement) =>
+  control.closest('[data-language-switch], [data-theme-switch]') !== null;

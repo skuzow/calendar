@@ -12,6 +12,7 @@ import {
   atPhoneWidth,
   dayButton,
   dayButtons,
+  isSwitchSegment,
   dayEditor,
   dayEditorLabel,
   daysWithDot,
@@ -23,9 +24,6 @@ import {
 } from '@/testing/phone';
 import IndexPage from './index.astro';
 import SpanishPage from './es/index.astro';
-
-const isSwitchSegment = (control: HTMLElement) =>
-  control.closest('[data-language-switch], [data-theme-switch]') !== null;
 
 const december3 = 'Thursday, december 3, 2026';
 const december9 = 'Wednesday, december 9, 2026';
@@ -278,7 +276,7 @@ describe('the phone layout', () => {
     expect(dayEditorLabel()).toBe('Wednesday, december 9');
   });
 
-  it('gives every control a 44px touch target', async () => {
+  it('gives every control outside the switches a 44px touch target', async () => {
     await renderPage(IndexPage);
 
     const controls = phoneControls().filter(

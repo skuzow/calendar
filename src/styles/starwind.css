@@ -204,6 +204,7 @@
     &::before {
       content: '';
       position: absolute;
+      /* why: half of the switches' gap-0.5, so neighbouring tap areas meet without overlapping */
       inset-inline: calc(var(--spacing) * -0.25);
       top: 50%;
       height: --spacing(11);
