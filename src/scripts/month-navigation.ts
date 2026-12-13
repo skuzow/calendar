@@ -5,10 +5,13 @@ import {
   type CalendarDate,
   type YearMonth
 } from '@/lib/month-grid';
+import type { Locale } from '@/i18n';
 import { addMonths, sameMonth, yearChoices } from '@/lib/shown-month';
 import { required } from './dom';
+import { mountMonthPicker } from './month-picker';
 
 interface MonthNavigationOptions {
+  locale: Locale;
   today: CalendarDate;
   shownAtStart: YearMonth;
   show: (month: YearMonth, dayToSelect?: number) => void;
@@ -56,6 +59,7 @@ const dialogOpen = () =>
   null;
 
 export const mountMonthNavigation = ({
+  locale,
   today,
   shownAtStart,
   show
@@ -69,6 +73,12 @@ export const mountMonthNavigation = ({
   const monthSelect = createSelect(required('[data-month-select]'));
   const yearSelect = createSelect(required('[data-year-select]'));
   let shown = shownAtStart;
+  const picker = mountMonthPicker({
+    locale,
+    today,
+    shown: () => shown,
+    choose: (month) => moveTo(month, 1)
+  });
 
   const display = (month: YearMonth, dayToSelect?: number) => {
     shown = month;
@@ -80,6 +90,7 @@ export const mountMonthNavigation = ({
   };
 
   const moveTo = (month: YearMonth, dayToSelect?: number) => {
+    picker.close();
     display(month, dayToSelect);
     writeAddress(month);
   };
@@ -96,13 +107,12 @@ export const mountMonthNavigation = ({
   todayButton.root.addEventListener('click', moveToToday);
 
   document.addEventListener('keydown', (event) => {
-    if (
-      event.defaultPrevented ||
-      withModifier(event) ||
-      inField(event.target) ||
-      dialogOpen()
-    )
+    if (event.defaultPrevented || dialogOpen()) return;
+    if (event.key === 'Escape') {
+      picker.dismiss();
       return;
+    }
+    if (withModifier(event) || inField(event.target)) return;
     const step = keySteps[event.key];
     if (step !== undefined) moveTo(addMonths(shown, step));
     else if (event.key.toLowerCase() === 't') moveToToday();

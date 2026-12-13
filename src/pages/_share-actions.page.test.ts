@@ -16,6 +16,7 @@ import {
   withoutFileSharing,
   withoutImageClipboard
 } from '@/testing/share';
+import SpanishPage from './es/index.astro';
 import EnglishPage from './index.astro';
 
 const drawing = vi.hoisted(() => ({
@@ -24,8 +25,8 @@ const drawing = vi.hoisted(() => ({
 
 vi.mock('@/scripts/draw-month-image', () => drawing);
 
-const openShareSheet = async () => {
-  await renderPage(EnglishPage);
+const openShareSheet = async (page = EnglishPage) => {
+  await renderPage(page);
   document.querySelector<HTMLButtonElement>('[data-share]')!.click();
   await previewShown();
 };
@@ -42,16 +43,25 @@ afterEach(() => {
 });
 
 describe('share sheet actions follow what the browser can do', () => {
-  it('offers Copy, Download and Share… with Share… primary when it can share files and copy images', async () => {
+  it('offers Copy, Download and Share with Share primary when it can share files and copy images', async () => {
     stubFileSharing(true);
     stubImageClipboard();
     await openShareSheet();
 
-    expect(visibleActions()).toEqual(['Copy', 'Download', 'Share…']);
-    expect(primaryAction()).toEqual(['Share…']);
+    expect(visibleActions()).toEqual(['Copy', 'Download', 'Share']);
+    expect(primaryAction()).toEqual(['Share']);
   });
 
-  it('hides Share… and makes Download primary when it cannot share files', async () => {
+  it('offers Copiar, Descargar and Compartir with Compartir primary on the Spanish page', async () => {
+    stubFileSharing(true);
+    stubImageClipboard();
+    await openShareSheet(SpanishPage);
+
+    expect(visibleActions()).toEqual(['Copiar', 'Descargar', 'Compartir']);
+    expect(primaryAction()).toEqual(['Compartir']);
+  });
+
+  it('hides Share and makes Download primary when it cannot share files', async () => {
     stubFileSharing(false);
     stubImageClipboard();
     await openShareSheet();
@@ -60,7 +70,7 @@ describe('share sheet actions follow what the browser can do', () => {
     expect(primaryAction()).toEqual(['Download']);
   });
 
-  it('hides Share… when the browser has no share menu at all', async () => {
+  it('hides Share when the browser has no share menu at all', async () => {
     withoutFileSharing();
     stubImageClipboard();
     await openShareSheet();
@@ -74,8 +84,8 @@ describe('share sheet actions follow what the browser can do', () => {
     withoutImageClipboard();
     await openShareSheet();
 
-    expect(visibleActions()).toEqual(['Download', 'Share…']);
-    expect(primaryAction()).toEqual(['Share…']);
+    expect(visibleActions()).toEqual(['Download', 'Share']);
+    expect(primaryAction()).toEqual(['Share']);
   });
 
   it('offers only Download, as primary, when it can neither share nor copy', async () => {
@@ -98,7 +108,7 @@ describe('sharing through the device share menu', () => {
     const share = stubFileSharing(true);
     await openShareSheet();
 
-    sheetAction('Share…').click();
+    sheetAction('Share').click();
 
     await vi.waitFor(() => expect(toastText()).toContain('Image shared'));
     const [{ files }] = share.mock.calls[0]!;
@@ -113,7 +123,7 @@ describe('sharing through the device share menu', () => {
     });
     await openShareSheet();
 
-    sheetAction('Share…').click();
+    sheetAction('Share').click();
     await settled(share);
 
     expect(share).toHaveBeenCalledOnce();
@@ -126,7 +136,7 @@ describe('sharing through the device share menu', () => {
     });
     await openShareSheet();
 
-    sheetAction('Share…').click();
+    sheetAction('Share').click();
 
     await vi.waitFor(() =>
       expect(toastText()).toContain('Couldn’t share. Try downloading it.')
@@ -169,7 +179,7 @@ describe('the share sheet on a phone', () => {
       (name) => !name.includes(':') || name.startsWith('max-sm:')
     );
 
-  it('is a bottom sheet with Copy and Download side by side and Share… full width below, all 44px', async () => {
+  it('is a bottom sheet with Copy and Download side by side and Share full width below, all 44px', async () => {
     atPhoneWidth();
     stubFileSharing(true);
     stubImageClipboard();
@@ -182,13 +192,13 @@ describe('the share sheet on a phone', () => {
       expect(phoneClasses(sheetAction(name))).toEqual(
         expect.arrayContaining(['max-sm:flex-1', 'max-sm:h-11', 'touch-target'])
       );
-    expect(phoneClasses(sheetAction('Share…'))).toEqual(
+    expect(phoneClasses(sheetAction('Share'))).toEqual(
       expect.arrayContaining([
         'max-sm:basis-full',
         'max-sm:h-11',
         'touch-target'
       ])
     );
-    expect(visibleActions()).toEqual(['Copy', 'Download', 'Share…']);
+    expect(visibleActions()).toEqual(['Copy', 'Download', 'Share']);
   });
 });

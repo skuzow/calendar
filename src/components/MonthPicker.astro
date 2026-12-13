@@ -1,0 +1,75 @@
+---
+import ChevronLeft from '@tabler/icons/outline/chevron-left.svg';
+import ChevronRight from '@tabler/icons/outline/chevron-right.svg';
+import { Button } from '@/components/starwind/button';
+import type { Locale } from '@/i18n';
+import { dictionaryFor } from '@/i18n';
+import { monthName, shortMonthName } from '@/i18n/dates';
+import type { CalendarDate, YearMonth } from '@/lib/month-grid';
+import { MONTH_NUMBERS, sameMonth } from '@/lib/shown-month';
+
+interface Props {
+  locale: Locale;
+  shown: YearMonth;
+  today: CalendarDate;
+}
+
+const { locale, shown, today } = Astro.props;
+const t = dictionaryFor(locale);
+---
+
+<div
+  id="month-picker"
+  data-month-picker
+  role="group"
+  aria-label={t.chooseMonth}
+  hidden
+  class="bg-surface shadow-ring animate-in fade-in slide-in-from-top-1 mt-4 flex flex-col gap-1 rounded-md p-2 duration-120 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none sm:hidden"
+>
+  <div class="flex items-center justify-between">
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      class="touch-target"
+      aria-label={t.previousYear}
+      data-year-step="-1"
+    >
+      <ChevronLeft stroke-width="1.5" aria-hidden="true" />
+    </Button>
+    <span
+      data-browsed-year
+      aria-live="polite"
+      class="font-mono text-sm leading-none font-medium tracking-[0.02em]"
+    >
+      {shown.year}
+    </span>
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      class="touch-target"
+      aria-label={t.nextYear}
+      data-year-step="1"
+    >
+      <ChevronRight stroke-width="1.5" aria-hidden="true" />
+    </Button>
+  </div>
+  <div class="grid grid-cols-4 gap-1">
+    {MONTH_NUMBERS.map((month) => (
+      <button
+        type="button"
+        data-month-choice={month}
+        aria-label={t.monthChoice(monthName(locale, month), shown.year)}
+        aria-pressed={month === shown.month}
+        class="touch-target text-charcoal hover:bg-wash hover:text-ink aria-pressed:bg-ink aria-pressed:text-on-ink focus-visible:shadow-ring-ink relative h-11 rounded-md text-sm leading-none transition-[color,background-color,box-shadow] duration-150 outline-none"
+      >
+        {shortMonthName(locale, month)}
+        <span
+          data-todays-month
+          aria-hidden="true"
+          hidden={!sameMonth({ year: shown.year, month }, today)}
+          class="absolute bottom-[7px] left-1/2 size-[3px] -translate-x-1/2 rounded-full bg-current"
+        />
+      </button>
+    ))}
+  </div>
+</div>

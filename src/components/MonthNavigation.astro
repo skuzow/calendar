@@ -13,7 +13,7 @@ import type { Locale } from '@/i18n';
 import { dictionaryFor } from '@/i18n';
 import { monthName } from '@/i18n/dates';
 import type { YearMonth } from '@/lib/month-grid';
-import { yearChoices } from '@/lib/shown-month';
+import { MONTH_NUMBERS, yearChoices } from '@/lib/shown-month';
 
 interface Props {
   locale: Locale;
@@ -22,12 +22,20 @@ interface Props {
 
 const { locale, shown } = Astro.props;
 const t = dictionaryFor(locale);
-const months = Array.from({ length: 12 }, (_, index) => index + 1);
 const years = yearChoices(shown.year, shown.year);
 ---
 
-<div data-month-navigation class="flex flex-wrap items-center gap-2">
-  <Button variant="outline" size="sm" class="touch-target" data-today disabled>
+<div
+  data-month-navigation
+  class="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-between"
+>
+  <Button
+    variant="outline"
+    size="sm"
+    class="touch-target max-sm:px-4"
+    data-today
+    disabled
+  >
     {t.today}
   </Button>
   <div class="flex gap-0.5">
@@ -50,26 +58,28 @@ const years = yearChoices(shown.year, shown.year);
       <ChevronRight stroke-width="1.5" aria-hidden="true" />
     </Button>
   </div>
-  <Select data-month-select defaultValue={String(shown.month)}>
-    <SelectTrigger aria-label={t.month} class="touch-target w-34">
-      <SelectValue>{monthName(locale, shown.month)}</SelectValue>
-    </SelectTrigger>
-    <SelectContent aria-label={t.month}>
-      {months.map((month) => (
-        <SelectItem value={String(month)}>
-          {monthName(locale, month)}
-        </SelectItem>
-      ))}
-    </SelectContent>
-  </Select>
-  <Select data-year-select defaultValue={String(shown.year)}>
-    <SelectTrigger aria-label={t.year} class="touch-target w-23">
-      <SelectValue>{shown.year}</SelectValue>
-    </SelectTrigger>
-    <SelectContent aria-label={t.year}>
-      {years.map((year) => (
-        <SelectItem value={String(year)}>{year}</SelectItem>
-      ))}
-    </SelectContent>
-  </Select>
+  <div class="contents max-sm:hidden">
+    <Select data-month-select defaultValue={String(shown.month)}>
+      <SelectTrigger aria-label={t.month} class="touch-target w-34">
+        <SelectValue>{monthName(locale, shown.month)}</SelectValue>
+      </SelectTrigger>
+      <SelectContent aria-label={t.month}>
+        {MONTH_NUMBERS.map((month) => (
+          <SelectItem value={String(month)}>
+            {monthName(locale, month)}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+    <Select data-year-select defaultValue={String(shown.year)}>
+      <SelectTrigger aria-label={t.year} class="touch-target w-23">
+        <SelectValue>{shown.year}</SelectValue>
+      </SelectTrigger>
+      <SelectContent aria-label={t.year}>
+        {years.map((year) => (
+          <SelectItem value={String(year)}>{year}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  </div>
 </div>

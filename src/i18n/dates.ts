@@ -11,6 +11,9 @@ export const monthName = (locale: Locale, month: number) =>
     .format(utcDate({ year: 2026, month, day: 1 }))
     .toLocaleLowerCase(locale);
 
+export const shortMonthName = (locale: Locale, month: number) =>
+  monthName(locale, month).slice(0, 3);
+
 export const weekdayStamps = (locale: Locale) => {
   const weekday = formatter(locale, { weekday: 'short' });
   return mondayFirstWeek.map((day) =>

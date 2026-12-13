@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dayField, pressKey, startOn } from '@/testing/days';
 import { renderPage } from '@/testing/page';
+import { desktopControls } from '@/testing/phone';
 import Page from './index.astro';
 
 vi.mock('@/scripts/draw-month-image', () => ({
@@ -189,6 +190,29 @@ describe('moving between months', () => {
 
     button('Today').click();
     expect(isDisabled(button('Today'))).toBe(true);
+  });
+});
+
+describe('the month controls on wider screens', () => {
+  it('keeps the title as plain text beside Today, the arrows and the Selects', async () => {
+    await openOn('/');
+
+    const offered = desktopControls().map(
+      (control) =>
+        control.getAttribute('aria-label') ?? control.textContent!.trim()
+    );
+    expect(
+      desktopControls().filter((control) => control.closest('h1'))
+    ).toEqual([]);
+    expect(offered).toEqual(
+      expect.arrayContaining([
+        'Today',
+        'Previous month',
+        'Next month',
+        'Month',
+        'Year'
+      ])
+    );
   });
 });
 

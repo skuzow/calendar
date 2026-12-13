@@ -13,8 +13,12 @@ The free text a person writes on one **Day**, of any length. An empty Note is no
 _Avoid_: event, entry, memo, reminder
 
 **Shown Month**:
-The month currently on screen, which the **Month Image** reproduces. It opens on today's month unless the address names another.
+The month currently on screen, which the **Month Image** reproduces. It opens on **Today's Month** unless the address names another.
 _Avoid_: current month, active month, selected month
+
+**Today's Month**:
+The month that holds today's date. It may or may not be the **Shown Month**.
+_Avoid_: current month, this month
 
 **Month Image**:
 The landscape picture of the **Shown Month** with its **Notes**, in the language and theme on screen.

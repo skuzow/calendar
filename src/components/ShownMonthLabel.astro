@@ -1,0 +1,17 @@
+---
+import type { Locale } from '@/i18n';
+import { monthName } from '@/i18n/dates';
+import type { YearMonth } from '@/lib/month-grid';
+
+interface Props {
+  locale: Locale;
+  month: YearMonth;
+}
+
+const { locale, month } = Astro.props;
+---
+
+<span data-month-name>{monthName(locale, month.month)}</span>
+<span data-year class="text-ash">
+  {month.year}
+</span>
