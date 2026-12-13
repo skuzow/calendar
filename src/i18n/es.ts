@@ -30,7 +30,7 @@ export const es: Dictionary = {
   close: 'Cerrar',
   imageDownloaded: 'Imagen descargada',
   copy: 'Copiar',
-  shareFile: 'Compartir…',
+  shareFile: 'Compartir',
   imageCopied: 'Imagen copiada',
   imageShared: 'Imagen compartida',
   imageFailed: 'No se pudo crear la imagen. Inténtalo de nuevo.',

@@ -27,7 +27,7 @@ export const en = {
   close: 'Close',
   imageDownloaded: 'Image downloaded',
   copy: 'Copy',
-  shareFile: 'Share…',
+  shareFile: 'Share',
   imageCopied: 'Image copied',
   imageShared: 'Image shared',
   imageFailed: 'Couldn’t make the image. Try again.',
