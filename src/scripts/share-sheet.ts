@@ -1,6 +1,7 @@
 import { createDialog } from '@starwind-ui/runtime/dialog';
 import { createToastManager, toast } from '@starwind-ui/runtime/toast';
 import { dictionaryFor, type Locale } from '@/i18n';
+import type { Message } from '@/i18n/en';
 import { monthName } from '@/i18n/dates';
 import { monthParam, type YearMonth } from '@/lib/month-grid';
 import type { NoteStore } from '@/lib/note-store';
@@ -37,11 +38,6 @@ const canCopyImages = () =>
 const isAbort = (error: unknown) =>
   error instanceof Error && error.name === 'AbortError';
 
-interface Message {
-  title: string;
-  description: string;
-}
-
 const showOnTop = (toasts: HTMLElement, host: HTMLElement) => {
   if (toasts.parentElement !== host) host.append(toasts);
   if (typeof toasts.showPopover !== 'function') return;
@@ -49,7 +45,9 @@ const showOnTop = (toasts: HTMLElement, host: HTMLElement) => {
   toasts.showPopover();
 };
 
-const isPhone = () => window.matchMedia('(width < 40rem)').matches;
+const belowTailwindSm = '(width < 40rem)';
+
+const isPhone = () => window.matchMedia(belowTailwindSm).matches;
 
 export const monthImageFileName = (month: YearMonth) =>
   `calendar-${monthParam(month)}.png`;
@@ -79,15 +77,11 @@ export const setUpShareSheet = ({
   const toastHost = () => (sheetOpen ? sheetContent : document.body);
   showOnTop(toasts, toastHost());
 
-  const showSuccess = ({ title, description }: Message) => {
+  const show = (kind: 'success' | 'error', { title, description }: Message) => {
     showOnTop(toasts, toastHost());
-    toast.success(title, { description });
+    toast[kind](title, { description });
   };
 
-  const showFailure = ({ title, description }: Message) => {
-    showOnTop(toasts, toastHost());
-    toast.error(title, { description });
-  };
   const title = required<HTMLElement>('[data-share-title]');
   const preview = required<HTMLImageElement>('[data-share-preview]');
   const copy = required<HTMLElement>('[data-share-copy]');
@@ -133,7 +127,7 @@ export const setUpShareSheet = ({
     if (thisDraw !== latestDraw) return;
     if (!blob) {
       sheet.close();
-      showFailure(t.imageFailed);
+      show('error', t.imageFailed);
       return;
     }
     image = {
@@ -148,8 +142,8 @@ export const setUpShareSheet = ({
 
   sheet.subscribe('openChange', ({ open }) => {
     sheetOpen = open;
-    if (open) return;
     showOnTop(toasts, toastHost());
+    if (open) return;
     latestDraw++;
     release();
   });
@@ -161,19 +155,20 @@ export const setUpShareSheet = ({
     void prepare({ year, month });
   });
 
-  const handOver = () => {
+  const takeImage = () => {
     const handed = image;
     image = undefined;
     return handed;
   };
 
   download.addEventListener('click', () => {
-    const downloaded = handOver();
+    const downloaded = takeImage();
     if (!downloaded) return;
     saveFile(downloaded);
     sheet.close();
     setTimeout(() => URL.revokeObjectURL(downloaded.url));
-    showSuccess(
+    show(
+      'success',
       isPhone()
         ? t.imageDownloadedOnPhone
         : t.imageDownloaded(downloaded.fileName)
@@ -187,9 +182,9 @@ export const setUpShareSheet = ({
         new ClipboardItem({ 'image/png': image.blob })
       ]);
       sheet.close();
-      showSuccess(t.imageCopied);
+      show('success', t.imageCopied);
     } catch {
-      showFailure(t.copyFailed);
+      show('error', t.copyFailed);
     }
   });
 
@@ -199,9 +194,12 @@ export const setUpShareSheet = ({
     const file = new File([blob], fileName, { type: 'image/png' });
     try {
       await navigator.share({ files: [file] });
-      showSuccess(t.imageShared(monthName(locale, month.month), month.year));
+      show(
+        'success',
+        t.imageShared(monthName(locale, month.month), month.year)
+      );
     } catch (error) {
-      if (!isAbort(error)) showFailure(t.shareFailed);
+      if (!isAbort(error)) show('error', t.shareFailed);
     }
   });
 };

@@ -2,7 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dayField, startOn, typeInto } from '@/testing/days';
 import { renderPage } from '@/testing/page';
 import { atDesktopWidth, atPhoneWidth } from '@/testing/phone';
-import { shownToasts } from '@/testing/share';
+import {
+  preview,
+  previewShown,
+  shareSheet,
+  sheetState,
+  shownToasts,
+  toastsAboveSheet
+} from '@/testing/share';
 import EnglishPage from './index.astro';
 import SpanishPage from './es/index.astro';
 
@@ -21,15 +28,6 @@ const button = (name: string) => {
   if (!found) throw new Error(`No button named "${name}"`);
   return found;
 };
-
-const shareSheet = () =>
-  document.querySelector<HTMLElement>('[data-sw-dialog-content]')!;
-
-const preview = () =>
-  shareSheet().querySelector<HTMLImageElement>('img[data-share-preview]')!;
-
-const previewShown = () =>
-  vi.waitFor(() => expect(preview().getAttribute('src')).toMatch(/^blob:/));
 
 const downloads = () => {
   const saved: { name: string; href: string }[] = [];
@@ -60,7 +58,7 @@ describe('sharing the Month Image', () => {
     button('Share').click();
     await previewShown();
 
-    expect(shareSheet().getAttribute('data-state')).toBe('open');
+    expect(sheetState()).toBe('open');
     expect(shareSheet().textContent).toContain('Share december 2026');
     expect(shareSheet().textContent).toContain('PNG 1920 × 1080');
     expect(preview().alt).toBe('Image of december 2026 with its notes');
@@ -124,7 +122,7 @@ describe('sharing the Month Image', () => {
     button('Download').click();
 
     expect(saved).toEqual([{ name: 'calendar-2026-12.png', href: url }]);
-    expect(shareSheet().getAttribute('data-state')).toBe('closed');
+    expect(sheetState()).toBe('closed');
     await vi.waitFor(() =>
       expect(shownToasts()).toEqual([
         {
@@ -166,10 +164,25 @@ describe('sharing the Month Image', () => {
         }
       ])
     );
-    expect(shareSheet().getAttribute('data-state')).toBe('closed');
+    expect(sheetState()).toBe('closed');
 
     button('Share').click();
     await previewShown();
+  });
+
+  it('keeps a toast already showing above the share sheet when it opens, and back on the page once it closes', async () => {
+    drawing.drawMonthImage.mockRejectedValueOnce(new Error('No canvas'));
+    await renderPage(EnglishPage);
+    button('Share').click();
+    await vi.waitFor(() => expect(shownToasts()).toHaveLength(1));
+
+    button('Share').click();
+    await previewShown();
+    expect(toastsAboveSheet()).toBe(true);
+
+    button('Close').click();
+    expect(toastsAboveSheet()).toBe(false);
+    expect(shownToasts()).toHaveLength(1);
   });
 
   it('lets go of the Month Image once the Share sheet is closed', async () => {
@@ -230,7 +243,7 @@ describe('sharing the Month Image', () => {
   });
 });
 
-describe('the Downloaded toast on a phone', () => {
+describe('the toast after a Download on a phone', () => {
   afterEach(() => {
     atDesktopWidth();
     window.history.replaceState(null, '', '/');

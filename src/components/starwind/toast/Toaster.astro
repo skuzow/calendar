@@ -32,7 +32,7 @@ const {
   ...rest
 } = Astro.props;
 
-const variants = [
+const toastKinds = [
   { variant: 'success', role: 'status', Icon: Check },
   { variant: 'error', role: 'alert', Icon: AlertCircle }
 ] as const;
@@ -54,7 +54,7 @@ const variants = [
   popover="manual"
   data-slot="toast-viewport"
 >
-  {variants.map(({ variant, role, Icon }) => (
+  {toastKinds.map(({ variant, role, Icon }) => (
     <template data-sw-toast-template={variant}>
       <div class={toastItem()} role={role} data-slot="toast">
         <ToastPrimitive.Content

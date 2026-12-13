@@ -8,6 +8,7 @@ import {
   primaryAction,
   sheetAction,
   shareSheet,
+  sheetState,
   shownToasts,
   previewShown,
   restoreBrowser,
@@ -116,7 +117,7 @@ describe('sharing through the device share menu', () => {
         { title: 'Image shared', description: 'december 2026', role: 'status' }
       ])
     );
-    expect(shareSheet().getAttribute('data-state')).toBe('open');
+    expect(sheetState()).toBe('open');
     const [{ files }] = share.mock.calls[0]!;
     expect(files?.map(({ name, type }) => ({ name, type }))).toEqual([
       { name: 'calendar-2026-12.png', type: 'image/png' }
@@ -134,7 +135,7 @@ describe('sharing through the device share menu', () => {
 
     expect(share).toHaveBeenCalledOnce();
     expect(shownToasts()).toEqual([]);
-    expect(shareSheet().getAttribute('data-state')).toBe('open');
+    expect(sheetState()).toBe('open');
   });
 
   it('suggests downloading when sharing fails', async () => {
@@ -154,7 +155,7 @@ describe('sharing through the device share menu', () => {
         }
       ])
     );
-    expect(shareSheet().getAttribute('data-state')).toBe('open');
+    expect(sheetState()).toBe('open');
   });
 });
 
@@ -174,7 +175,7 @@ describe('copying the Month Image', () => {
         }
       ])
     );
-    expect(shareSheet().getAttribute('data-state')).toBe('closed');
+    expect(sheetState()).toBe('closed');
     const [[item]] = write.mock.calls[0]!;
     expect(Object.keys(item!.items)).toEqual(['image/png']);
     expect(await item!.items['image/png']!.text()).toBe('png');
@@ -197,7 +198,7 @@ describe('copying the Month Image', () => {
         }
       ])
     );
-    expect(shareSheet().getAttribute('data-state')).toBe('open');
+    expect(sheetState()).toBe('open');
   });
 
   it('says it was copied in Spanish on the Spanish page', async () => {

@@ -1,3 +1,8 @@
+export interface Message {
+  title: string;
+  description: string;
+}
+
 export const en = {
   title: 'Calendar',
   description:

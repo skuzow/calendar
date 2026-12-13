@@ -3,30 +3,39 @@ import { expect, vi } from 'vitest';
 export const shareSheet = () =>
   document.querySelector<HTMLElement>('[data-sw-dialog-content]')!;
 
+export const sheetState = () => shareSheet().getAttribute('data-state');
+
 export const preview = () =>
   shareSheet().querySelector<HTMLImageElement>('img[data-share-preview]')!;
 
 export const previewShown = () =>
   vi.waitFor(() => expect(preview().getAttribute('src')).toMatch(/^blob:/));
 
+export const toastsAboveSheet = () =>
+  document
+    .querySelector('[data-sw-toast-viewport]')
+    ?.closest('[data-sw-dialog-content]') != null;
+
 const textOf = (element: Element, part: string) =>
   element.querySelector(`[data-sw-toast-${part}]`)?.textContent?.trim() ?? '';
 
+const openToasts = () => [
+  ...document.querySelectorAll(
+    '[data-sw-toast-viewport] [data-sw-toast-root][data-state=open]'
+  )
+];
+
 export const shownToasts = () =>
-  [
-    ...document.querySelectorAll(
-      '[data-sw-toast-viewport] [data-sw-toast-root][data-state=open]'
-    )
-  ].map((toast) => ({
+  openToasts().map((toast) => ({
     title: textOf(toast, 'title'),
     description: textOf(toast, 'description'),
     role: toast.getAttribute('role')
   }));
 
 export const closeToast = (title: string) => {
-  const toast = [
-    ...document.querySelectorAll('[data-sw-toast-root][data-state=open]')
-  ].find((candidate) => textOf(candidate, 'title') === title);
+  const toast = openToasts().find(
+    (candidate) => textOf(candidate, 'title') === title
+  );
   if (!toast) throw new Error(`No toast titled "${title}"`);
   return toast.querySelector<HTMLButtonElement>('[data-sw-toast-close]')!;
 };
