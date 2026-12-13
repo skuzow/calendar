@@ -1,13 +1,24 @@
 ---
+import AlertCircle from '@tabler/icons/outline/alert-circle.svg';
 import Check from '@tabler/icons/outline/check.svg';
+import X from '@tabler/icons/outline/x.svg';
 import type { HTMLAttributes } from 'astro/types';
 
 import './styles.css';
 import ToastPrimitive from '@starwind-ui/astro/toast';
-import { toastContent, toastItem, toastTitle, toastViewport } from './variants';
+import {
+  toastClose,
+  toastContent,
+  toastDescription,
+  toastIcon,
+  toastItem,
+  toastTitle,
+  toastViewport
+} from './variants';
 
 type Props = HTMLAttributes<'div'> & {
   label: string;
+  closeLabel: string;
   limit?: number;
   duration?: number;
 };
@@ -15,17 +26,23 @@ type Props = HTMLAttributes<'div'> & {
 const {
   class: className,
   label,
-  duration = 2400,
+  closeLabel,
+  duration = 4000,
   limit = 3,
   ...rest
 } = Astro.props;
+
+const variants = [
+  { variant: 'success', role: 'status', Icon: Check },
+  { variant: 'error', role: 'alert', Icon: AlertCircle }
+] as const;
 ---
 
 <div
   {...rest}
   class={toastViewport({ class: className })}
   data-sw-toast-viewport
-  data-position="bottom-center"
+  data-position="bottom-right"
   data-limit={limit}
   data-duration={duration}
   role="region"
@@ -34,27 +51,39 @@ const {
   aria-relevant="additions text"
   aria-label={label}
   tabindex="-1"
+  popover="manual"
   data-slot="toast-viewport"
 >
-  <slot>
-    <ToastPrimitive.Template variant="default">
-      <ToastPrimitive.Root
-        class={toastItem()}
-        variant="default"
-        data-slot="toast"
-      >
+  {variants.map(({ variant, role, Icon }) => (
+    <template data-sw-toast-template={variant}>
+      <div class={toastItem()} role={role} data-slot="toast">
         <ToastPrimitive.Content
           class={toastContent()}
           data-slot="toast-content"
         >
           <ToastPrimitive.Title class={toastTitle()} data-slot="toast-title">
-            <Check stroke-width={1.5} aria-hidden="true" />
-            <ToastPrimitive.TitleText data-slot="toast-title-text">
-              Title
-            </ToastPrimitive.TitleText>
+            <Icon
+              class={toastIcon({ variant })}
+              stroke-width={1.5}
+              aria-hidden="true"
+            />
+            <ToastPrimitive.TitleText data-slot="toast-title-text" />
           </ToastPrimitive.Title>
+          <ToastPrimitive.Description
+            class={toastDescription()}
+            data-slot="toast-description"
+          />
+          <button
+            type="button"
+            class={toastClose()}
+            aria-label={closeLabel}
+            data-sw-toast-close
+            data-slot="toast-close"
+          >
+            <X stroke-width={1.5} aria-hidden="true" />
+          </button>
         </ToastPrimitive.Content>
-      </ToastPrimitive.Root>
-    </ToastPrimitive.Template>
-  </slot>
+      </div>
+    </template>
+  ))}
 </div>

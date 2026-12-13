@@ -4,10 +4,11 @@ import { renderPage } from '@/testing/page';
 import { atPhoneWidth } from '@/testing/phone';
 import {
   abortError,
+  closeToast,
   primaryAction,
   sheetAction,
   shareSheet,
-  toastText,
+  shownToasts,
   previewShown,
   restoreBrowser,
   stubFileSharing,
@@ -110,7 +111,11 @@ describe('sharing through the device share menu', () => {
 
     sheetAction('Share').click();
 
-    await vi.waitFor(() => expect(toastText()).toContain('Image shared'));
+    await vi.waitFor(() =>
+      expect(shownToasts()).toEqual([
+        { title: 'Image shared', description: 'december 2026', role: 'status' }
+      ])
+    );
     const [{ files }] = share.mock.calls[0]!;
     expect(files?.map(({ name, type }) => ({ name, type }))).toEqual([
       { name: 'calendar-2026-12.png', type: 'image/png' }
@@ -127,7 +132,7 @@ describe('sharing through the device share menu', () => {
     await settled(share);
 
     expect(share).toHaveBeenCalledOnce();
-    expect(toastText()).toBe('');
+    expect(shownToasts()).toEqual([]);
   });
 
   it('suggests downloading when sharing fails', async () => {
@@ -139,7 +144,13 @@ describe('sharing through the device share menu', () => {
     sheetAction('Share').click();
 
     await vi.waitFor(() =>
-      expect(toastText()).toContain('Couldn’t share. Try downloading it.')
+      expect(shownToasts()).toEqual([
+        {
+          title: 'Couldn’t share',
+          description: 'Try downloading it.',
+          role: 'alert'
+        }
+      ])
     );
   });
 });
@@ -151,7 +162,15 @@ describe('copying the Month Image', () => {
 
     sheetAction('Copy').click();
 
-    await vi.waitFor(() => expect(toastText()).toContain('Image copied'));
+    await vi.waitFor(() =>
+      expect(shownToasts()).toEqual([
+        {
+          title: 'Image copied',
+          description: 'Paste it anywhere.',
+          role: 'status'
+        }
+      ])
+    );
     const [[item]] = write.mock.calls[0]!;
     expect(Object.keys(item!.items)).toEqual(['image/png']);
     expect(await item!.items['image/png']!.text()).toBe('png');
@@ -166,9 +185,75 @@ describe('copying the Month Image', () => {
     sheetAction('Copy').click();
 
     await vi.waitFor(() =>
-      expect(toastText()).toContain(
-        'This browser can’t copy images. Download it instead.'
-      )
+      expect(shownToasts()).toEqual([
+        {
+          title: 'Couldn’t copy',
+          description: 'This browser can’t copy images. Download it instead.',
+          role: 'alert'
+        }
+      ])
+    );
+  });
+
+  it('says it was copied in Spanish on the Spanish page', async () => {
+    stubImageClipboard();
+    await openShareSheet(SpanishPage);
+
+    sheetAction('Copiar').click();
+
+    await vi.waitFor(() =>
+      expect(shownToasts()).toEqual([
+        {
+          title: 'Imagen copiada',
+          description: 'Pégala donde quieras.',
+          role: 'status'
+        }
+      ])
+    );
+  });
+
+  it('says it could not copy in Spanish on the Spanish page', async () => {
+    stubImageClipboard(async () => {
+      throw new DOMException('Not allowed', 'NotAllowedError');
+    });
+    await openShareSheet(SpanishPage);
+
+    sheetAction('Copiar').click();
+
+    await vi.waitFor(() =>
+      expect(shownToasts()).toEqual([
+        {
+          title: 'No se pudo copiar',
+          description: 'El navegador no deja copiar imágenes. Descárgala.',
+          role: 'alert'
+        }
+      ])
+    );
+  });
+});
+
+describe('closing a toast', () => {
+  it('closes the toast with its Close button', async () => {
+    stubImageClipboard();
+    await openShareSheet();
+    sheetAction('Copy').click();
+    await vi.waitFor(() => expect(shownToasts()).toHaveLength(1));
+
+    const close = closeToast('Image copied');
+    expect(close.getAttribute('aria-label')).toBe('Close');
+    close.click();
+
+    expect(shownToasts()).toEqual([]);
+  });
+
+  it('labels the Close button Cerrar on the Spanish page', async () => {
+    stubImageClipboard();
+    await openShareSheet(SpanishPage);
+    sheetAction('Copiar').click();
+    await vi.waitFor(() => expect(shownToasts()).toHaveLength(1));
+
+    expect(closeToast('Imagen copiada').getAttribute('aria-label')).toBe(
+      'Cerrar'
     );
   });
 });

@@ -28,14 +28,32 @@ export const es: Dictionary = {
   imageFormat: 'PNG 1920 × 1080',
   download: 'Descargar',
   close: 'Cerrar',
-  imageDownloaded: 'Imagen descargada',
+  imageDownloaded: (fileName: string) => ({
+    title: 'Imagen descargada',
+    description: fileName
+  }),
   copy: 'Copiar',
   shareFile: 'Compartir',
-  imageCopied: 'Imagen copiada',
-  imageShared: 'Imagen compartida',
-  imageFailed: 'No se pudo crear la imagen. Inténtalo de nuevo.',
-  shareFailed: 'No se pudo compartir. Prueba a descargarla.',
-  copyFailed: 'El navegador no deja copiar imágenes. Descárgala.',
+  imageCopied: {
+    title: 'Imagen copiada',
+    description: 'Pégala donde quieras.'
+  },
+  imageShared: (month: string, year: number) => ({
+    title: 'Imagen compartida',
+    description: `${month} ${year}`
+  }),
+  imageFailed: {
+    title: 'No se pudo crear la imagen',
+    description: 'Inténtalo de nuevo.'
+  },
+  shareFailed: {
+    title: 'No se pudo compartir',
+    description: 'Prueba a descargarla.'
+  },
+  copyFailed: {
+    title: 'No se pudo copiar',
+    description: 'El navegador no deja copiar imágenes. Descárgala.'
+  },
   dayChoice: (fullDate: string, year: number, noted: boolean) =>
     `${fullDate} de ${year}${noted ? ', con nota' : ''}`,
   monthNotes: 'Este mes',

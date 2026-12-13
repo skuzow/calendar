@@ -21,8 +21,7 @@ const designSystemColours = [
   'on-ink',
   'ink-hover',
   'mark',
-  'green',
-  'green-light'
+  'green'
 ];
 
 const themeBlock = (selector: string) => {

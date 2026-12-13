@@ -25,14 +25,23 @@ export const en = {
   imageFormat: 'PNG 1920 × 1080',
   download: 'Download',
   close: 'Close',
-  imageDownloaded: 'Image downloaded',
+  imageDownloaded: (fileName: string) => ({
+    title: 'Image downloaded',
+    description: fileName
+  }),
   copy: 'Copy',
   shareFile: 'Share',
-  imageCopied: 'Image copied',
-  imageShared: 'Image shared',
-  imageFailed: 'Couldn’t make the image. Try again.',
-  shareFailed: 'Couldn’t share. Try downloading it.',
-  copyFailed: 'This browser can’t copy images. Download it instead.',
+  imageCopied: { title: 'Image copied', description: 'Paste it anywhere.' },
+  imageShared: (month: string, year: number) => ({
+    title: 'Image shared',
+    description: `${month} ${year}`
+  }),
+  imageFailed: { title: 'Couldn’t make the image', description: 'Try again.' },
+  shareFailed: { title: 'Couldn’t share', description: 'Try downloading it.' },
+  copyFailed: {
+    title: 'Couldn’t copy',
+    description: 'This browser can’t copy images. Download it instead.'
+  },
   dayChoice: (fullDate: string, year: number, noted: boolean) =>
     `${fullDate}, ${year}${noted ? ', with a note' : ''}`,
   monthNotes: 'This month',

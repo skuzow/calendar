@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dayField, startOn, typeInto } from '@/testing/days';
 import { renderPage } from '@/testing/page';
+import { shownToasts } from '@/testing/share';
 import EnglishPage from './index.astro';
 import SpanishPage from './es/index.astro';
 
@@ -28,9 +29,6 @@ const preview = () =>
 
 const previewShown = () =>
   vi.waitFor(() => expect(preview().getAttribute('src')).toMatch(/^blob:/));
-
-const toastText = () =>
-  document.querySelector('[data-sw-toast-viewport]')?.textContent ?? '';
 
 const downloads = () => {
   const saved: { name: string; href: string }[] = [];
@@ -126,7 +124,15 @@ describe('sharing the Month Image', () => {
     expect(saved).toEqual([
       { name: 'calendar-2026-12.png', href: preview().getAttribute('src') }
     ]);
-    await vi.waitFor(() => expect(toastText()).toContain('Image downloaded'));
+    await vi.waitFor(() =>
+      expect(shownToasts()).toEqual([
+        {
+          title: 'Image downloaded',
+          description: 'calendar-2026-12.png',
+          role: 'status'
+        }
+      ])
+    );
   });
 
   it('says when the Month Image cannot be made and lets the person try again', async () => {
@@ -135,7 +141,13 @@ describe('sharing the Month Image', () => {
 
     button('Share').click();
     await vi.waitFor(() =>
-      expect(toastText()).toContain('Couldn’t make the image. Try again.')
+      expect(shownToasts()).toEqual([
+        {
+          title: 'Couldn’t make the image',
+          description: 'Try again.',
+          role: 'alert'
+        }
+      ])
     );
     expect(shareSheet().getAttribute('data-state')).toBe('closed');
 
@@ -197,6 +209,6 @@ describe('sharing the Month Image', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(preview().hasAttribute('src')).toBe(false);
-    expect(toastText()).not.toContain('Couldn’t make the image');
+    expect(shownToasts()).toEqual([]);
   });
 });

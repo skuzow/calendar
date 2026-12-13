@@ -18,15 +18,6 @@ const pageText = () =>
     )
   ].join('\n');
 
-const shownAfterAnAction: (keyof Dictionary)[] = [
-  'imageDownloaded',
-  'imageCopied',
-  'imageShared',
-  'imageFailed',
-  'shareFailed',
-  'copyFailed'
-];
-
 const shownOnTheNotFoundPage: (keyof Dictionary)[] = [
   'pageNotFound',
   'noPageHere',
@@ -36,10 +27,7 @@ const shownOnTheNotFoundPage: (keyof Dictionary)[] = [
 const visibleStrings = (dictionary: Dictionary) =>
   Object.entries(dictionary)
     .filter(
-      ([key]) =>
-        ![...shownAfterAnAction, ...shownOnTheNotFoundPage].includes(
-          key as keyof Dictionary
-        )
+      ([key]) => !shownOnTheNotFoundPage.includes(key as keyof Dictionary)
     )
     .map(([, value]) => value)
     .filter((value): value is string => typeof value === 'string');
